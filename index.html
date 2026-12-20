@@ -100,7 +100,8 @@
         </div>
         <div class="flex items-center gap-1.5 flex-wrap justify-end">
           <button onclick="openMyProfileModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">👤 設定</button>
-           <button id="adminMenuBtn" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">⚙ 管理</button>
+          <!-- ★ オーナー(is_owner: true)の人にだけ表示される管理ボタン ★ -->
+          <button id="adminMenuBtn" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">⚙ 管理</button>
           <button onclick="loadAllData()" class="px-2 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">↻</button>
         </div>
       </div>
@@ -300,7 +301,11 @@
       </div>
 
       <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2">
-        <h3 class="text-xs font-bold text-amber-950">＋ 67商品からセットの中身を追加</h3>
+        <!-- ★ 商品数とリスト更新日を自動表示 ★ -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h3 class="text-xs font-bold text-amber-950">＋ <span id="adProductCount">67</span>商品からセットの中身を追加</h3>
+          <span id="adProductUpdated" class="text-[10px] font-bold text-amber-800 bg-white px-2 py-0.5 rounded-full border border-amber-200">更新日: --</span>
+        </div>
         <select id="adItemSet" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white"></select>
         <select id="adItemProduct" onchange="onAdminProductChange()" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white"></select>
         <div class="grid grid-cols-2 gap-2">
@@ -314,9 +319,11 @@
   </div>
 
   <script>
-    // ★ ここだけご自身のキーに書き換えてください ★
+    // ★★★ ここだけご自身のSupabaseキーに書き換えてください ★★★
     const SUPABASE_URL = 'https://zueehheexklfcgmnrkjd.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_P2PWq-vfY-mwg9xQcYN0Cw_l4Yj6HwU';
+    // ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+
     const DEMO_PIN = '1234'; // 送り先住所を見るための合言葉
     const HONORIFICS = ['GC', 'GA', 'GM', 'GE', 'GP', 'VCLP', 'CLP', 'CRP', 'WCRP'];
 
@@ -400,7 +407,6 @@
       return selectedGroups[prefix] || getExistingGroups()[0] || '未設定';
     }
 
-    // 住所から都道府県エリアを判定して移動目安日数を計算
     function detectRegion(addrText) {
       const t = String(addrText || '');
       if (/北海道/.test(t)) return 'hokkaido';
@@ -488,10 +494,12 @@
         document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
         document.getElementById('currentUserBadge').textContent = `${formatMemberName(currentUser)}${currentUser.group_name ? ' / ' + currentUser.group_name : ''}`;
-document.getElementById('adminMenuBtn').classList.toggle('hidden', !currentUser.is_owner);
+        // ★ オーナー(is_owner: true)の人にだけ管理ボタンを表示 ★
+        document.getElementById('adminMenuBtn').classList.toggle('hidden', !currentUser.is_owner);
         renderGroupFilterTabs();
         renderSets();
       } else {
+        document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('authScreen').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('hidden');
       }
@@ -549,7 +557,7 @@ document.getElementById('adminMenuBtn').classList.toggle('hidden', !currentUser.
       const filtered = activeGroupFilter === 'すべて' ? sets : sets.filter(s => (s.owner_group || '') === activeGroupFilter);
       const box = document.getElementById('setsList');
       if (!filtered.length) {
-        box.innerHTML = '<div class="text-center text-xs text-stone-500 py-8">サンプルセットはまだ登録されていません。右上の「⚙ 管理」から登録できます。</div>';
+        box.innerHTML = '<div class="text-center text-xs text-stone-500 py-8">サンプルセットはまだ登録されていません。オーナーの「⚙ 管理」から登録できます。</div>';
         return;
       }
       box.innerHTML = filtered.map(s => {
@@ -596,7 +604,6 @@ document.getElementById('adminMenuBtn').classList.toggle('hidden', !currentUser.
       }).join('');
     }
 
-    // 借りたいサンプル探し・依頼
     function openBorrowModal() {
       if (!currentUser) return;
       const myAddrs = addresses.filter(a => a.member_id === currentUser.id);
@@ -682,7 +689,6 @@ document.getElementById('adminMenuBtn').classList.toggle('hidden', !currentUser.
       alert('依頼を登録して、セットの「今後の移動予定」に反映しました！\nLINE用の依頼文もコピーしたので、そのまま貼り付けて送れます。');
     }
 
-    // 自分の設定
     function openMyProfileModal() {
       if (!currentUser) return;
       document.getElementById('mpName').value = currentUser.name || '';
@@ -744,7 +750,6 @@ document.getElementById('adminMenuBtn').classList.toggle('hidden', !currentUser.
       renderMyAddresses();
     }
 
-    // 送る / 返す（配送会社・伝票番号・写メ対応）
     function selectCarrier(name) {
       selectedCarrier = name;
       document.querySelectorAll('.carrier-btn').forEach(btn => {
@@ -851,14 +856,27 @@ document.getElementById('adminMenuBtn').classList.toggle('hidden', !currentUser.
       alert(`${formatMemberName(target)}${addr ? `［${addr.label}］` : ''}へ送付記録を保存しました！`);
     }
 
-    // 管理・代理登録
     function openAdminModal() {
-if (!currentUser || !currentUser.is_owner) return;
+      if (!currentUser || !currentUser.is_owner) return;
       selectedGroups.ad = getExistingGroups()[0] || '';
       renderGroupChips('ad');
       document.getElementById('adNewGroupWrap').classList.add('hidden');
       document.getElementById('adItemSet').innerHTML = sets.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.owner_group ? `（${escapeHtml(s.owner_group)}）` : ''}</option>`).join('');
       document.getElementById('adItemProduct').innerHTML = products.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+
+      // ★ 商品数と最新更新日を表示 ★
+      document.getElementById('adProductCount').textContent = products.length;
+      const latestTs = products.reduce((max, p) => {
+        const d = new Date(p.updated_at || p.created_at || 0).getTime();
+        return d > max ? d : max;
+      }, 0);
+      if (latestTs > 0) {
+        const dt = new Date(latestTs);
+        document.getElementById('adProductUpdated').textContent = `リスト更新日: ${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}`;
+      } else {
+        document.getElementById('adProductUpdated').textContent = 'リスト更新日: 未記録';
+      }
+
       onAdminProductChange();
       document.getElementById('adminModal').classList.remove('hidden');
     }
