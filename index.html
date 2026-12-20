@@ -100,7 +100,7 @@
         </div>
         <div class="flex items-center gap-1.5 flex-wrap justify-end">
           <button onclick="openMyProfileModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">👤 設定</button>
-          <button onclick="openAdminModal()" class="px-2.5 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">⚙ 管理</button>
+           <button id="adminMenuBtn" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">⚙ 管理</button>
           <button onclick="loadAllData()" class="px-2 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">↻</button>
         </div>
       </div>
@@ -488,6 +488,7 @@
         document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
         document.getElementById('currentUserBadge').textContent = `${formatMemberName(currentUser)}${currentUser.group_name ? ' / ' + currentUser.group_name : ''}`;
+document.getElementById('adminMenuBtn').classList.toggle('hidden', !currentUser.is_owner);
         renderGroupFilterTabs();
         renderSets();
       } else {
@@ -852,6 +853,7 @@
 
     // 管理・代理登録
     function openAdminModal() {
+if (!currentUser || !currentUser.is_owner) return;
       selectedGroups.ad = getExistingGroups()[0] || '';
       renderGroupChips('ad');
       document.getElementById('adNewGroupWrap').classList.add('hidden');
