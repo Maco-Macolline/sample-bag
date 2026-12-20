@@ -14,7 +14,7 @@
 </head>
 <body>
 
-  <!-- ログイン / 初回登録画面（最初に表示） -->
+  <!-- ログイン / 初回登録画面 -->
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-lg border border-stone-200 max-w-md w-full p-5 space-y-4">
       <div class="text-center">
@@ -28,7 +28,6 @@
         <button id="authTabSignup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-xs font-bold text-stone-600">初めての方（借りる人）</button>
       </div>
 
-      <!-- 登録済みログイン -->
       <div id="authLoginBox" class="space-y-3">
         <p class="text-xs text-stone-600">ご自身のお名前を選んでログインしてください（次回からは自動ログインされます）。</p>
         <select id="loginMemberSelect" class="w-full border border-stone-300 rounded-xl px-3 py-3 text-sm font-bold bg-stone-50">
@@ -37,7 +36,6 @@
         <button onclick="doLogin()" class="w-full py-3 rounded-xl bg-amber-700 active:bg-amber-800 text-white font-bold text-sm shadow">ログインする</button>
       </div>
 
-      <!-- 初めての方（借りる人専用） -->
       <div id="authSignupBox" class="hidden space-y-3">
         <p class="text-xs text-stone-600">初めて借りる方は、ご自身の情報を登録してください。</p>
         <div class="grid grid-cols-3 gap-2">
@@ -100,24 +98,26 @@
         </div>
         <div class="flex items-center gap-1.5 flex-wrap justify-end">
           <button onclick="openMyProfileModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">👤 設定</button>
-          <!-- ★ オーナー(is_owner: true)の人にだけ表示される管理ボタン ★ -->
           <button id="adminMenuBtn" onclick="openAdminModal()" class="hidden px-2.5 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">⚙ 管理</button>
           <button onclick="loadAllData()" class="px-2 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">↻</button>
         </div>
       </div>
 
-      <!-- 借りたいサンプルを探す・依頼するボタン -->
       <div class="max-w-3xl mx-auto px-3 pb-2">
         <button onclick="openBorrowModal()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5">
           🔍 借りたいサンプルと日程から候補を探す・依頼する
         </button>
       </div>
 
-      <!-- グループ絞り込み -->
       <div id="groupFilterTabs" class="max-w-3xl mx-auto px-3 pb-2 flex gap-1.5 overflow-x-auto"></div>
     </header>
 
-    <main class="max-w-3xl mx-auto px-3 pt-4 space-y-3" id="setsList"></main>
+    <main class="max-w-3xl mx-auto px-3 pt-4 space-y-4">
+      <!-- ★ 自分の確認・予定まとめ（トップ表示） ★ -->
+      <section id="myNotificationsArea" class="hidden space-y-2"></section>
+      <!-- セット一覧 -->
+      <section id="setsList" class="space-y-3"></section>
+    </main>
   </div>
 
   <!-- 借りたいサンプルを探す・依頼する モーダル -->
@@ -157,6 +157,36 @@
       <div id="brCandidatesArea" class="hidden border-t border-stone-200 pt-3 space-y-2">
         <h3 class="text-xs font-bold text-stone-800">借りられそうな候補（移動日数の目安つき）</h3>
         <div id="brCandidatesList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- オーナー用：返却確認に回答する モーダル -->
+  <div id="returnReplyModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+        <h2 id="rrModalTitle" class="text-sm font-bold text-stone-800">返却確認への回答</h2>
+        <button onclick="closeModal('returnReplyModal')" class="text-stone-500 font-bold text-lg">✕</button>
+      </div>
+
+      <p class="text-xs text-stone-600">今の保管者から「しばらく使わないので戻しますか？」と確認が来ています。</p>
+
+      <div class="space-y-2.5">
+        <button onclick="replyStay()" class="w-full py-3 rounded-xl bg-teal-700 text-white font-bold text-xs shadow">
+          そのまま保管（お預かり）でOK
+        </button>
+
+        <div class="border-t border-stone-200 pt-3 space-y-2 text-xs">
+          <div class="font-bold text-stone-800">または、返送先を指定して「戻してもらう」</div>
+          <select id="rrAddressSelect" onchange="onRrAddressSelect()" class="w-full border border-stone-300 rounded-xl px-3 py-2 font-bold bg-stone-50"></select>
+          <input id="rrLabel" type="text" placeholder="名称（例：自宅 / サロン）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 bg-stone-50" />
+          <input id="rrZip" type="text" placeholder="〒 郵便番号" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 bg-stone-50" />
+          <input id="rrAddress" type="text" placeholder="ご住所（都道府県から）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 bg-stone-50" />
+          <input id="rrPhone" type="tel" placeholder="電話番号" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 bg-stone-50" />
+          <button onclick="replyReturnTo()" class="w-full py-3 rounded-xl bg-amber-700 text-white font-bold text-xs shadow">
+            この住所へ戻してもらう（返送先を伝える）
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -216,7 +246,7 @@
     </div>
   </div>
 
-  <!-- 送る / お返しする モーダル（配送会社・伝票番号・写メ対応） -->
+  <!-- 送る / お返しする モーダル（合言葉なし・指定された送り先だけ表示） -->
   <div id="sendModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 space-y-3 shadow-xl">
       <div class="flex items-center justify-between border-b border-stone-200 pb-2">
@@ -225,16 +255,8 @@
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-stone-600 mb-1">送り先の方を選ぶ</label>
-        <select id="sendTargetMember" onchange="renderSendAddresses()" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-stone-50"></select>
-      </div>
-
-      <div id="sendAddressArea" class="space-y-2">
-        <label class="block text-xs font-bold text-stone-600">送り先住所（ラベル）を選ぶ</label>
-        <div id="sendAddressChips" class="flex flex-wrap gap-1.5"></div>
-        <div id="sendAddressDetail" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
-          <div class="text-stone-500">住所を表示するには合言葉（PIN）が必要です。</div>
-        </div>
+        <label class="block text-xs font-bold text-stone-600 mb-1">送り先を選ぶ（依頼済み・返送先指定あり）</label>
+        <div id="sendPresetBox" class="space-y-2"></div>
       </div>
 
       <div class="border-t border-stone-100 pt-2 space-y-2">
@@ -301,7 +323,6 @@
       </div>
 
       <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2">
-        <!-- ★ 商品数とリスト更新日を自動表示 ★ -->
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h3 class="text-xs font-bold text-amber-950">＋ <span id="adProductCount">67</span>商品からセットの中身を追加</h3>
           <span id="adProductUpdated" class="text-[10px] font-bold text-amber-800 bg-white px-2 py-0.5 rounded-full border border-amber-200">更新日: --</span>
@@ -321,19 +342,17 @@
   <script>
     // ★★★ ここだけご自身のSupabaseキーに書き換えてください ★★★
     const SUPABASE_URL = 'https://zueehheexklfcgmnrkjd.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_P2PWq-vfY-mwg9xQcYN0Cw_l4Yj6HwU';
+    const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY_HERE';
     // ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
 
-    const DEMO_PIN = '1234'; // 送り先住所を見るための合言葉
     const HONORIFICS = ['GC', 'GA', 'GM', 'GE', 'GP', 'VCLP', 'CLP', 'CRP', 'WCRP'];
-
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let members = [], addresses = [], sets = [], products = [], items = [], borrowRequests = [];
     let currentUser = null;
     let activeGroupFilter = 'すべて';
-    let pinUnlocked = false;
-    let sendTargetSetId = null, selectedSendAddressId = null, selectedCarrier = '', sendSlipDataUrl = '';
+    let sendTargetSetId = null, selectedSendDest = null, selectedCarrier = '', sendSlipDataUrl = '';
+    let rrTargetSetId = null;
     let selectedGroups = { su: '', mp: '', ad: '' };
 
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -494,12 +513,11 @@
         document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
         document.getElementById('currentUserBadge').textContent = `${formatMemberName(currentUser)}${currentUser.group_name ? ' / ' + currentUser.group_name : ''}`;
-        // ★ オーナー(is_owner: true)の人にだけ管理ボタンを表示 ★
         document.getElementById('adminMenuBtn').classList.toggle('hidden', !currentUser.is_owner);
+        renderMyNotifications();
         renderGroupFilterTabs();
         renderSets();
       } else {
-        document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('authScreen').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('hidden');
       }
@@ -546,11 +564,78 @@
       await loadAllData();
     }
 
+    // ★ トップ画面の「あなたの確認・予定」 ★
+    function renderMyNotifications() {
+      const box = document.getElementById('myNotificationsArea');
+      if (!currentUser) { box.classList.add('hidden'); return; }
+
+      const alerts = [];
+
+      // オーナー宛：返却確認が来ているセット
+      if (currentUser.is_owner) {
+        sets.filter(s => s.status === 'return_check').forEach(s => {
+          const holder = members.find(m => m.id === s.current_holder_id);
+          alerts.push(`
+            <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="font-bold text-amber-950">📩 返却確認が来ています：${escapeHtml(s.name)}</div>
+                <div class="text-amber-800">保管中：${holder ? escapeHtml(formatMemberName(holder)) : '不明'}</div>
+              </div>
+              <button onclick="openReturnReplyModal('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-xl bg-amber-700 text-white font-bold shrink-0">回答する</button>
+            </div>
+          `);
+        });
+      }
+
+      // 自分宛：返送先が届いているセット（自分が持っている）
+      sets.filter(s => s.current_holder_id === currentUser.id && s.status === 'return_instructed').forEach(s => {
+        alerts.push(`
+          <div class="bg-rose-50 border border-rose-300 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-rose-900">📦 返送先が届きました：${escapeHtml(s.name)}</div>
+              <div class="text-rose-800">送り先：［${escapeHtml(s.return_to_label || '返送先')}］へ発送できます</div>
+            </div>
+            <button onclick="openSendModal('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-700 text-white font-bold shrink-0">送る</button>
+          </div>
+        `);
+      });
+
+      // 自分宛：自分が送る予定の依頼
+      borrowRequests.filter(r => r.status !== 'done' && r.status !== 'cancelled' && (r.target_holder_id === currentUser.id || r.requester_id === currentUser.id)).forEach(r => {
+        const s = sets.find(x => x.id === r.target_set_id);
+        const isSender = r.target_holder_id === currentUser.id;
+        const other = members.find(m => m.id === (isSender ? r.requester_id : r.target_holder_id));
+        alerts.push(`
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-emerald-950">${isSender ? '📤 発送依頼あり' : '📥 受け取り予定'}：${escapeHtml(s ? s.name : r.desired_item)}</div>
+              <div class="text-emerald-800">${r.desired_arrival_date ? formatShortDate(r.desired_arrival_date) + '着予定' : '日程調整中'} / ${isSender ? '送り先' : '発送元'}：${other ? escapeHtml(formatMemberName(other)) : '相手'}</div>
+            </div>
+            ${isSender && s ? `<button onclick="openSendModal('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white font-bold shrink-0">送る</button>` : ''}
+          </div>
+        `);
+      });
+
+      if (!alerts.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="text-xs font-bold text-stone-700 px-1">🔔 あなたの確認・予定（${alerts.length}件）</div>` + alerts.join('');
+    }
+
     function renderGroupFilterTabs() {
       const groups = ['すべて', ...getExistingGroups()];
       document.getElementById('groupFilterTabs').innerHTML = groups.map(g =>
         `<button onclick="activeGroupFilter='${escapeHtml(g)}';renderGroupFilterTabs();renderSets();" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap border ${activeGroupFilter === g ? 'chip-active' : 'bg-stone-100 text-stone-700 border-stone-200'}">${escapeHtml(g)}</button>`
       ).join('');
+    }
+
+    function statusBadge(s) {
+      if (s.status === 'return_check') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">返却確認中</span>';
+      if (s.status === 'return_instructed') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-900">返送待ち</span>';
+      if (s.status === 'stay') return '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-900">お預かり中（保管中）</span>';
+      return '';
     }
 
     function renderSets() {
@@ -565,6 +650,7 @@
         const setItems = items.filter(i => i.set_id === s.id);
         const useQr = s.use_qr !== false;
         const upcoming = borrowRequests.filter(r => r.target_set_id === s.id && r.status !== 'done' && r.status !== 'cancelled');
+        const isHolder = currentUser && s.current_holder_id === currentUser.id;
 
         const upcomingHtml = upcoming.length ? `
           <div class="mt-2 pt-2 border-t border-stone-100 space-y-1">
@@ -572,12 +658,10 @@
             ${upcoming.map(r => {
               const reqMember = members.find(m => m.id === r.requester_id);
               const fromMember = members.find(m => m.id === r.target_holder_id);
-              return `<div class="text-[11px] bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
-                <div>
-                  <span class="font-bold text-emerald-900">${r.desired_arrival_date ? formatShortDate(r.desired_arrival_date) + '着予定' : '日程未定'}</span>：
-                  ${fromMember ? escapeHtml(formatMemberName(fromMember)) : '保管者'} → <strong>${reqMember ? escapeHtml(formatMemberName(reqMember)) : '依頼者'}</strong>${r.ship_from_label ? `（${escapeHtml(r.ship_from_label)}）` : ''}
-                  ${r.next_ship_date ? `<span class="text-stone-500 ml-1">/ 次出荷:${formatShortDate(r.next_ship_date)}</span>` : ''}
-                </div>
+              return `<div class="text-[11px] bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                <span class="font-bold text-emerald-900">${r.desired_arrival_date ? formatShortDate(r.desired_arrival_date) + '着予定' : '日程未定'}</span>：
+                ${fromMember ? escapeHtml(formatMemberName(fromMember)) : '保管者'} → <strong>${reqMember ? escapeHtml(formatMemberName(reqMember)) : '依頼者'}</strong>${r.ship_from_label ? `（${escapeHtml(r.ship_from_label)}）` : ''}
+                ${r.next_ship_date ? `<span class="text-stone-500 ml-1">/ 次出荷:${formatShortDate(r.next_ship_date)}</span>` : ''}
               </div>`;
             }).join('')}
           </div>
@@ -590,11 +674,17 @@
                 <div class="flex items-center gap-1.5 flex-wrap mb-1">
                   ${s.owner_group ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700">${escapeHtml(s.owner_group)}</span>` : ''}
                   ${useQr ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">QR管理あり</span>' : '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-900">QRなし（セット単位）</span>'}
+                  ${statusBadge(s)}
                 </div>
                 <h2 class="text-base font-bold text-stone-900">${escapeHtml(s.name)}</h2>
                 <p class="text-xs text-stone-600 mt-0.5">現在の保管者：<strong>${holder ? escapeHtml(formatMemberName(holder)) : '未設定'}</strong></p>
               </div>
-              <button onclick="openSendModal('${escapeHtml(s.id)}')" class="px-3.5 py-2 rounded-xl bg-amber-700 text-white text-xs font-bold shadow shrink-0">送る / 返す</button>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <button onclick="openSendModal('${escapeHtml(s.id)}')" class="px-3.5 py-2 rounded-xl bg-amber-700 text-white text-xs font-bold shadow">送る / 返す</button>
+                ${isHolder && !upcoming.length && s.status !== 'return_check' && s.status !== 'return_instructed'
+                  ? `<button onclick="requestReturnCheck('${escapeHtml(s.id)}')" class="px-2.5 py-1.5 rounded-xl bg-stone-100 border border-stone-300 text-stone-700 text-[10px] font-bold">持ち主へ返却確認</button>`
+                  : ''}
+              </div>
             </div>
             ${s.memo ? `<div class="text-xs text-stone-600 bg-stone-50 rounded-lg px-2.5 py-1.5">${escapeHtml(s.memo)}</div>` : ''}
             ${setItems.length ? `<div class="text-[11px] text-stone-600 border-t border-stone-100 pt-2">登録商品：${setItems.length}点（${setItems.slice(0,3).map(i => escapeHtml(i.code || i.product_name)).join(', ')}${setItems.length > 3 ? '…' : ''}）</div>` : ''}
@@ -604,6 +694,68 @@
       }).join('');
     }
 
+    // 保管者 → 持ち主へ返却確認
+    async function requestReturnCheck(setId) {
+      if (!confirm('持ち主に「しばらく使わないので戻しますか？（それともこのまま保管しておきましょうか？）」と確認を送りますか？')) return;
+      const { error } = await db.from('sets').update({
+        status: 'return_check',
+        return_requested_by: currentUser ? currentUser.id : ''
+      }).eq('id', setId);
+      if (error) { alert('送信エラー: ' + error.message); return; }
+      await loadAllData();
+      alert('持ち主へ返却確認を送りました！アプリ内で返事があると通知されます。');
+    }
+
+    // オーナー → 返却確認への回答
+    function openReturnReplyModal(setId) {
+      rrTargetSetId = setId;
+      const s = sets.find(x => x.id === setId);
+      document.getElementById('rrModalTitle').textContent = `「${s ? s.name : ''}」の返却確認に回答`;
+      const myAddrs = addresses.filter(a => a.member_id === currentUser.id);
+      const sel = document.getElementById('rrAddressSelect');
+      sel.innerHTML = myAddrs.map(a => `<option value="${a.id}">${escapeHtml(a.label)}（${escapeHtml(a.address || '')}）</option>`).join('')
+        + '<option value="">＋ 新しく手入力する</option>';
+      onRrAddressSelect();
+      document.getElementById('returnReplyModal').classList.remove('hidden');
+    }
+
+    function onRrAddressSelect() {
+      const id = Number(document.getElementById('rrAddressSelect').value);
+      const a = addresses.find(x => x.id === id);
+      document.getElementById('rrLabel').value = a ? a.label : '';
+      document.getElementById('rrZip').value = a ? (a.zip || '') : '';
+      document.getElementById('rrAddress').value = a ? (a.address || '') : '';
+      document.getElementById('rrPhone').value = a ? (a.phone || '') : '';
+    }
+
+    async function replyStay() {
+      const { error } = await db.from('sets').update({
+        status: 'stay',
+        return_to_label: '', return_to_zip: '', return_to_address: '', return_to_phone: ''
+      }).eq('id', rrTargetSetId);
+      if (error) { alert('更新エラー: ' + error.message); return; }
+      closeModal('returnReplyModal');
+      await loadAllData();
+      alert('「そのまま保管（お預かり）」で記録しました！');
+    }
+
+    async function replyReturnTo() {
+      const label = document.getElementById('rrLabel').value.trim() || '返送先';
+      const zip = document.getElementById('rrZip').value.trim();
+      const address = document.getElementById('rrAddress').value.trim();
+      const phone = document.getElementById('rrPhone').value.trim();
+      if (!address) { alert('返送先の住所を入力してください'); return; }
+      const { error } = await db.from('sets').update({
+        status: 'return_instructed',
+        return_to_label: label, return_to_zip: zip, return_to_address: address, return_to_phone: phone
+      }).eq('id', rrTargetSetId);
+      if (error) { alert('更新エラー: ' + error.message); return; }
+      closeModal('returnReplyModal');
+      await loadAllData();
+      alert('返送先の住所を保管者へ伝えました！');
+    }
+
+    // 借りたいサンプル探し・依頼（LINEコピー無し・アプリ内完結）
     function openBorrowModal() {
       if (!currentUser) return;
       const myAddrs = addresses.filter(a => a.member_id === currentUser.id);
@@ -651,13 +803,13 @@
               <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px] shrink-0">移動目安：約${days}日</span>
             </div>
             ${shipBy ? `<div class="text-emerald-800 font-bold">👉 希望着日に間に合う発送目安：${shipBy} まで</div>` : ''}
-            <button onclick="submitBorrowRequest('${escapeHtml(s.id)}', ${days})" class="w-full py-2 rounded-lg bg-emerald-700 text-white font-bold text-xs mt-1">このセットを依頼してLINE文をコピー</button>
+            <button onclick="submitBorrowRequest('${escapeHtml(s.id)}')" class="w-full py-2 rounded-lg bg-emerald-700 text-white font-bold text-xs mt-1">このセットをアプリ内で依頼する</button>
           </div>
         `;
       }).join('');
     }
 
-    async function submitBorrowRequest(setId, days) {
+    async function submitBorrowRequest(setId) {
       const s = sets.find(x => x.id === setId);
       const holder = members.find(m => m.id === s?.current_holder_id);
       const desired_item = document.getElementById('brItemQuery').value.trim() || s?.name || '';
@@ -681,14 +833,12 @@
       });
       if (error) { alert('依頼登録エラー: ' + error.message); return; }
 
-      const lineText = `【サンプル借用のお願い】\n${holder ? formatMemberName(holder) + '\n' : ''}${formatMemberName(currentUser)}です。\n\n■ 希望セット：${s?.name || desired_item}\n■ 希望着日：${desired_arrival_date || '相談'}\n■ 移動日数目安：約${days}日\n■ 次の出荷可能日：${next_ship_date || '相談'}\n■ 受取・出荷場所：${ship_from_label || '自宅'}\n${note ? '■ メモ：' + note : ''}\n\nよろしくお願いいたします！`;
-      try { await navigator.clipboard.writeText(lineText); } catch (e) {}
-
       closeModal('borrowModal');
       await loadAllData();
-      alert('依頼を登録して、セットの「今後の移動予定」に反映しました！\nLINE用の依頼文もコピーしたので、そのまま貼り付けて送れます。');
+      alert('依頼を登録しました！セットの「今後の移動予定」と相手の通知画面に反映されています。');
     }
 
+    // 自分の設定
     function openMyProfileModal() {
       if (!currentUser) return;
       document.getElementById('mpName').value = currentUser.name || '';
@@ -750,6 +900,7 @@
       renderMyAddresses();
     }
 
+    // 送る / 返す（合言葉なし・指定された送り先だけ表示）
     function selectCarrier(name) {
       selectedCarrier = name;
       document.querySelectorAll('.carrier-btn').forEach(btn => {
@@ -786,76 +937,104 @@
       document.getElementById('sendMemo').value = '';
       const s = sets.find(x => x.id === setId);
       document.getElementById('sendModalTitle').textContent = `「${s ? s.name : ''}」を送る / お返しする`;
-      document.getElementById('sendTargetMember').innerHTML = members.map(m =>
-        `<option value="${escapeHtml(m.id)}">${escapeHtml(formatMemberName(m))}${m.group_name ? `（${escapeHtml(m.group_name)}）` : ''}</option>`
-      ).join('');
-      renderSendAddresses();
+
+      const dests = [];
+      // 1. 持ち主から返送先が指定されている場合
+      if (s && s.status === 'return_instructed' && s.return_to_address) {
+        const owner = members.find(m => m.is_owner) || members[0];
+        dests.push({
+          type: 'return',
+          label: `返送先：［${s.return_to_label || '持ち主指定'}］`,
+          memberId: owner ? owner.id : currentUser.id,
+          name: owner ? formatMemberName(owner) : '持ち主',
+          zip: s.return_to_zip || '',
+          address: s.return_to_address || '',
+          phone: s.return_to_phone || ''
+        });
+      }
+      // 2. このセットへの未完了の借用依頼
+      borrowRequests.filter(r => r.target_set_id === setId && r.status !== 'done' && r.status !== 'cancelled').forEach(r => {
+        const m = members.find(x => x.id === r.requester_id);
+        const a = addresses.find(x => x.member_id === r.requester_id && x.label === r.ship_from_label) || addresses.find(x => x.member_id === r.requester_id);
+        dests.push({
+          type: 'request',
+          requestId: r.id,
+          label: `依頼者：${m ? formatMemberName(m) : '依頼者'}［${r.ship_from_label || '自宅'}］`,
+          memberId: m ? m.id : '',
+          name: m ? formatMemberName(m) : '依頼者',
+          zip: a?.zip || m?.zip || '',
+          address: a?.address || m?.address || '',
+          phone: a?.phone || m?.phone || ''
+        });
+      });
+
+      const box = document.getElementById('sendPresetBox');
+      if (!dests.length) {
+        selectedSendDest = null;
+        box.innerHTML = `<div class="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-600">
+          まだ送り先（借用依頼・返送先指定）がありません。<br/>
+          返す場合は「持ち主へ返却確認」を押して、送り先住所を受け取ってください。
+        </div>`;
+      } else {
+        selectedSendDest = dests[0];
+        window._sendDests = dests;
+        box.innerHTML = dests.map((d, i) => `
+          <div onclick="pickSendDest(${i})" class="send-dest-card p-3 rounded-xl border cursor-pointer text-xs space-y-1 ${i === 0 ? 'border-amber-600 bg-amber-50' : 'border-stone-200 bg-white'}">
+            <div class="font-bold text-amber-950">${escapeHtml(d.label)}</div>
+            <div>〒${escapeHtml(d.zip)} ${escapeHtml(d.address)}</div>
+            <div class="text-stone-600">TEL: ${escapeHtml(d.phone || '-')}</div>
+          </div>
+        `).join('');
+      }
       document.getElementById('sendModal').classList.remove('hidden');
     }
 
-    function renderSendAddresses() {
-      const targetId = document.getElementById('sendTargetMember').value;
-      const list = addresses.filter(a => a.member_id === targetId);
-      if (!list.length) {
-        selectedSendAddressId = null;
-        document.getElementById('sendAddressChips').innerHTML = '<span class="text-xs text-stone-400">登録された住所がありません</span>';
-        document.getElementById('sendAddressDetail').innerHTML = '<div class="text-stone-500">住所未登録</div>';
-        return;
-      }
-      if (!list.find(a => a.id === selectedSendAddressId)) selectedSendAddressId = list[0].id;
-      document.getElementById('sendAddressChips').innerHTML = list.map(a =>
-        `<button type="button" onclick="selectedSendAddressId=${a.id};renderSendAddresses();" class="px-3 py-1.5 rounded-full text-xs font-bold border ${a.id === selectedSendAddressId ? 'chip-active' : 'bg-white text-stone-700 border-stone-300'}">［${escapeHtml(a.label)}］</button>`
-      ).join('');
-
-      const sel = list.find(a => a.id === selectedSendAddressId);
-      if (!pinUnlocked) {
-        document.getElementById('sendAddressDetail').innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-stone-700 font-bold">確認名称：［${escapeHtml(sel.label)}］</span>
-            <button type="button" onclick="unlockPin()" class="px-2.5 py-1 rounded-lg bg-amber-700 text-white text-[11px] font-bold">合言葉で住所表示</button>
-          </div>
-        `;
-      } else {
-        document.getElementById('sendAddressDetail').innerHTML = `
-          <div class="font-bold text-amber-900">確認名称：［${escapeHtml(sel.label)}］</div>
-          <div>〒${escapeHtml(sel.zip || '')} ${escapeHtml(sel.address || '')}</div>
-          <div>TEL: ${escapeHtml(sel.phone || '-')}</div>
-        `;
-      }
-    }
-
-    function unlockPin() {
-      const p = prompt('合言葉（PIN）を入力してください：');
-      if (p === DEMO_PIN) { pinUnlocked = true; renderSendAddresses(); }
-      else if (p !== null) alert('合言葉が違います');
+    function pickSendDest(idx) {
+      selectedSendDest = window._sendDests[idx];
+      document.querySelectorAll('.send-dest-card').forEach((el, i) => {
+        el.className = `send-dest-card p-3 rounded-xl border cursor-pointer text-xs space-y-1 ${i === idx ? 'border-amber-600 bg-amber-50' : 'border-stone-200 bg-white'}`;
+      });
     }
 
     async function confirmSend() {
-      const targetId = document.getElementById('sendTargetMember').value;
-      const target = members.find(m => m.id === targetId);
-      const addr = addresses.find(a => a.id === selectedSendAddressId);
+      if (!selectedSendDest) {
+        alert('送り先（依頼または返送先指定）がまだありません。');
+        return;
+      }
       const tracking_number = document.getElementById('sendTrackingNo').value.trim();
       const memo = document.getElementById('sendMemo').value.trim();
 
-      const { error } = await db.from('sets').update({ current_holder_id: targetId }).eq('id', sendTargetSetId);
+      const updateData = { current_holder_id: selectedSendDest.memberId, status: 'normal' };
+      if (selectedSendDest.type === 'return') {
+        updateData.return_to_label = '';
+        updateData.return_to_zip = '';
+        updateData.return_to_address = '';
+        updateData.return_to_phone = '';
+      }
+      const { error } = await db.from('sets').update(updateData).eq('id', sendTargetSetId);
       if (error) { alert('更新エラー: ' + error.message); return; }
+
+      if (selectedSendDest.type === 'request' && selectedSendDest.requestId) {
+        await db.from('borrow_requests').update({ status: 'done' }).eq('id', selectedSendDest.requestId);
+      }
 
       await db.from('logs').insert({
         set_id: sendTargetSetId,
         action: 'send',
         from_member_id: currentUser ? currentUser.id : null,
-        to_member_id: targetId,
+        to_member_id: selectedSendDest.memberId,
         carrier: selectedCarrier,
         tracking_number,
         slip_photo: sendSlipDataUrl,
-        note: `${addr ? `［${addr.label}］` : ''} ${memo}`.trim()
+        note: `${selectedSendDest.label} ${memo}`.trim()
       });
 
       closeModal('sendModal');
       await loadAllData();
-      alert(`${formatMemberName(target)}${addr ? `［${addr.label}］` : ''}へ送付記録を保存しました！`);
+      alert(`${selectedSendDest.label} への送付記録を保存しました！`);
     }
 
+    // 管理・代理登録（オーナー限定）
     function openAdminModal() {
       if (!currentUser || !currentUser.is_owner) return;
       selectedGroups.ad = getExistingGroups()[0] || '';
@@ -864,7 +1043,6 @@
       document.getElementById('adItemSet').innerHTML = sets.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.owner_group ? `（${escapeHtml(s.owner_group)}）` : ''}</option>`).join('');
       document.getElementById('adItemProduct').innerHTML = products.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
 
-      // ★ 商品数と最新更新日を表示 ★
       document.getElementById('adProductCount').textContent = products.length;
       const latestTs = products.reduce((max, p) => {
         const d = new Date(p.updated_at || p.created_at || 0).getTime();
@@ -895,7 +1073,7 @@
       const use_qr = document.getElementById('adUseQr').checked;
       const memo = document.getElementById('adSetMemo').value.trim();
       const id = 's_' + Date.now();
-      const { error } = await db.from('sets').insert({ id, name, owner_group, use_qr, memo, current_holder_id: currentUser ? currentUser.id : null });
+      const { error } = await db.from('sets').insert({ id, name, owner_group, use_qr, memo, status: 'normal', current_holder_id: currentUser ? currentUser.id : null });
       if (error) { alert('追加エラー: ' + error.message); return; }
       document.getElementById('adSetName').value = '';
       document.getElementById('adSetMemo').value = '';
