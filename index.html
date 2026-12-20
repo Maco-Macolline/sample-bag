@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>サンプル共有・ありがとう帳（試作版）</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --card: #FFFFFF;
+    --text: #33302E;
+    --muted: #6F6A65;
+    --primary: #C86D51;
+    --primary-dark: #A8543A;
+    --green-bg: #EAF5EE;
+    --green-text: #226B41;
+    --orange-bg: #FFF3E0;
+    --orange-text: #B45309;
+    --red-bg: #FDECEA;
+    --red-text: #B42318;
+    --blue-bg: #EBF4FF;
+    --blue-text: #1D4ED8;
+    --border: #E6DFD5;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .btn-text {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px;
+  }
+
+  main {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px 14px 80px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+
+  .set-card {
+    cursor: pointer;
+    transition: transform 0.1s;
+    border-left: 6px solid var(--green-text);
+  }
+  .set-card:active { transform: scale(0.99); }
+  .set-card.borrowed { border-left-color: var(--orange-text); }
+  .set-card.partial-alert { border-left-color: var(--red-text); }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green-text); }
+  .badge-orange { background: var(--orange-bg); color: var(--orange-text); }
+  .badge-red { background: var(--red-bg); color: var(--red-text); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+
+  .set-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 4px 0;
+  }
+  .set-meta {
+    font-size: 15px;
+    color: var(--muted);
+    margin: 4px 0 0;
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 12px;
+    border: none;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    margin-top: 10px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:active { background: var(--primary-dark); }
+  .btn-secondary {
+    background: #fff;
+    color: var(--text);
+    border: 2px solid var(--border);
+  }
+  .btn-green { background: var(--green-text); color: #fff; }
+  .btn-small {
+    padding: 10px 12px;
+    font-size: 15px;
+    margin-top: 6px;
+    display: inline-block;
+    width: auto;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    color: var(--primary-dark);
+    font-size: 16px;
+    font-weight: 700;
+    padding: 4px 0 12px;
+    cursor: pointer;
+  }
+
+  .shipping-box {
+    padding: 14px;
+    border-radius: 12px;
+    margin: 12px 0;
+    font-size: 16px;
+  }
+  .shipping-prepaid {
+    background: var(--red-bg);
+    border: 2px solid var(--red-text);
+    color: var(--red-text);
+  }
+  .shipping-cod {
+    background: var(--blue-bg);
+    border: 2px solid var(--blue-text);
+    color: var(--blue-text);
+  }
+
+  .address-box {
+    background: #F9F6F0;
+    border: 1px dashed #C7BBAE;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+    font-size: 17px;
+  }
+
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .chip {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 15px;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  select, input[type="text"], input[type="password"], textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 17px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    margin-top: 6px;
+  }
+  label {
+    display: block;
+    font-weight: 700;
+    font-size: 16px;
+    margin-top: 14px;
+  }
+
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-id {
+    font-weight: 700;
+    font-size: 16px;
+    background: #F3ECE2;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-right: 6px;
+  }
+
+  .log-item {
+    border-left: 4px solid var(--primary);
+    padding: 8px 12px;
+    background: #FDFBF8;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+  .log-date {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #33302E;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .hidden { display: none; }
+  .note { font-size: 14px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>サンプル共有・ありがとう帳</h1>
+  <button class="btn-text" onclick="resetDemoData()">データ初期化</button>
+</header>
+
+<main id="app"></main>
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = 'sample_share_proto_v1';
+const DEMO_PIN = '1234'; // 送り先住所を見るための試作用合言葉
+
+const INITIAL_DATA = {
+  members: [
+    { id: 'owner', name: '山田 節子様（大元のご提供者）', shortName: '山田 節子様', isOwner: true, zip: '〒226-0000', address: '神奈川県横浜市緑区〇〇 1-2-3', phone: '090-1111-2222' },
+    { id: 'm1', name: '佐藤 和子様', shortName: '佐藤 和子様', isOwner: false, zip: '〒150-0000', address: '東京都渋谷区〇〇 4-5-6', phone: '090-3333-4444' },
+    { id: 'm2', name: '鈴木 洋子様', shortName: '鈴木 洋子様', isOwner: false, zip: '〒220-0000', address: '神奈川県横浜市西区〇〇 7-8-9', phone: '090-5555-6666' },
+    { id: 'm3', name: '高橋 恵子様', shortName: '高橋 恵子様', isOwner: false, zip: '〒273-0000', address: '千葉県船橋市〇〇 10-11-12', phone: '090-7777-8888' }
+  ],
+  sets: [
+    {
+      id: 'A', name: 'Aセット（ブラ・定番シリーズ）', totalCount: 85, holderId: 'm1', dueDate: '2026-12-28',
+      items: [
+        { id: 'A-01', category: 'ブラ', name: 'フルカップブラ M（ブラック）', holderId: null, dueDate: '' },
+        { id: 'A-02', category: 'ブラ', name: 'フルカップブラ L（ブラック）', holderId: null, dueDate: '' },
+        { id: 'A-03', category: 'ブラ', name: '3/4カップブラ C70（ベージュ）', holderId: 'm2', dueDate: '2026-12-25' },
+        { id: 'A-04', category: 'ショーツ', name: 'ハイウエストショーツ M（黒）', holderId: null, dueDate: '' },
+        { id: 'A-05', category: 'ガードル', name: 'ロングガードル 70（ベージュ）', holderId: null, dueDate: '' }
+      ]
+    },
+    {
+      id: 'B', name: 'Bセット（ガードル・ボトム中心）', totalCount: 62, holderId: 'owner', dueDate: '',
+      items: [
+        { id: 'B-01', category: 'ガードル', name: 'ショートガードル 64（黒）', holderId: null, dueDate: '' },
+        { id: 'B-02', category: 'スパッツ', name: '温活スパッツ M（ブラック）', holderId: null, dueDate: '' }
+      ]
+    },
+    {
+      id: 'C', name: 'Cセット（インナー・トップス中心）', totalCount: 48, holderId: 'm3', dueDate: '2026-12-24',
+      items: [
+        { id: 'C-01', category: 'インナー', name: '長袖インナー M（ブラック）', holderId: null, dueDate: '' },
+        { id: 'C-02', category: 'インナー', name: '長袖インナー L（ベージュ）', holderId: null, dueDate: '' }
+      ]
+    },
+    {
+      id: 'D', name: 'Dセット（お試し・小物一式）', totalCount: 35, holderId: 'owner', dueDate: '',
+      items: [
+        { id: 'D-01', category: '小物', name: 'むくみケアソックス M（黒）', holderId: null, dueDate: '' },
+        { id: 'D-02', category: '小物', name: 'アームカバー フリー', holderId: null, dueDate: '' }
+      ]
+    }
+  ],
+  logs: [
+    {
+      id: 1, setId: 'A', date: '2026/12/18',
+      text: '山田 節子様 → 佐藤 和子様（着払い）',
+      message: 'お貸しくださりありがとうございます。大切に扱わせていただきます。'
+    },
+    {
+      id: 2, setId: 'A', date: '2026/12/10',
+      text: '鈴木 洋子様 → 山田 節子様（元払い）',
+      message: 'とても参考になりました。無事に届きましたら幸いです。'
+    }
+  ]
+};
+
+const THANK_STAMPS = [
+  '大切に扱わせていただきます',
+  'お貸しくださりありがとうございます',
+  '無事に届きました。ありがとうございます！',
+  'とても参考になりました'
+];
+
+let state = loadState();
+let view = 'home'; // home | detail | send | items | lineCopy
+let selectedSetId = null;
+let selectedCategory = 'すべて';
+let itemSearch = '';
+let pinUnlocked = false;
+let lastLineMessage = '';
+
+// 送る画面の一時状態
+let sendToId = 'owner';
+let sendFromId = 'm1';
+let sendDueDays = 7;
+let sendStamp = THANK_STAMPS[0];
+let sendMemo = '';
+
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try { return JSON.parse(saved); } catch(e) {}
+  }
+  return JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function resetDemoData() {
+  if (confirm('試作データを最初の状態に戻しますか？')) {
+    state = JSON.parse(JSON.stringify(INITIAL_DATA));
+    saveState();
+    view = 'home';
+    render();
+    showToast('データを初期化しました');
+  }
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function getMember(id) {
+  return state.members.find(m => m.id === id) || state.members[0];
+}
+
+function getSet(id) {
+  return state.sets.find(s => s.id === id);
+}
+
+function addDaysStr(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+
+function formatDateJP(iso) {
+  if (!iso) return '';
+  const parts = iso.split('-');
+  return `${parseInt(parts[1], 10)}月${parseInt(parts[2], 10)}日`;
+}
+
+function copyText(text, label) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast(label + 'をコピーしました'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(label + 'をコピーしました');
+  }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (view === 'home') return renderHome(app);
+  if (view === 'detail') return renderDetail(app);
+  if (view === 'send') return renderSend(app);
+  if (view === 'items') return renderItems(app);
+  if (view === 'lineCopy') return renderLineCopy(app);
+}
+
+function renderHome(app) {
+  let html = `
+    <p class="note" style="margin:0 0 12px; font-size:15px;">
+      ※試作版：セットをタップすると詳細・お返し・一部貸出の操作ができます。<br>
+      ※送り先住所を見る合言葉は <strong>1234</strong> です。
+    </p>
+  `;
+
+  state.sets.forEach(s => {
+    const holder = getMember(s.holderId);
+    const outItems = s.items.filter(i => i.holderId);
+    let cardClass = 'set-card';
+    let badge = '';
+
+    if (outItems.length > 0) {
+      cardClass += ' partial-alert';
+      badge = `<span class="badge badge-red">一部だけ貸出中（${outItems.length}点）</span>`;
+    } else if (holder.isOwner) {
+      badge = `<span class="badge badge-green">ご提供者様のもと（貸出可）</span>`;
+    } else {
+      cardClass += ' borrowed';
+      badge = `<span class="badge badge-orange">お借り中</span>`;
+    }
+
+    html += `
+      <div class="card ${cardClass}" onclick="openSet('${s.id}')">
+        ${badge}
+        <div class="set-title">${s.name}</div>
+        <div class="set-meta">
+          現在地：<strong>${holder.shortName}</strong>
+          ${s.dueDate && !holder.isOwner ? `（〜${formatDateJP(s.dueDate)}頃）` : ''}
+        </div>
+        <div class="set-meta">全 ${s.totalCount}点（うち別出し：${outItems.length}点）</div>
+      </div>
+    `;
+  });
+
+  app.innerHTML = html;
+}
+
+function openSet(id) {
+  selectedSetId = id;
+  view = 'detail';
+  window.scrollTo(0, 0);
+  render();
+}
+
+function renderDetail(app) {
+  const s = getSet(selectedSetId);
+  const holder = getMember(s.holderId);
+  const outItems = s.items.filter(i => i.holderId);
+  const logs = state.logs.filter(l => l.setId === s.id);
+
+  let outAlert = '';
+  if (outItems.length > 0) {
+    outAlert = `
+      <div class="shipping-box" style="background:var(--red-bg); border:1px solid var(--red-text); color:var(--red-text);">
+        <strong>※現在 ${outItems.length}点だけ別の方へ貸出中です</strong><br>
+        ${outItems.map(i => `・${i.id} ${i.name}（${getMember(i.holderId).shortName}）`).join('<br>')}
+      </div>
+    `;
+  }
+
+  app.innerHTML = `
+    <button class="back-link" onclick="view='home'; render();">← 一覧に戻る</button>
+
+    <div class="card">
+      <div class="set-title">${s.name}</div>
+      <div class="set-meta">現在地：<strong>${holder.name}</strong></div>
+      <div class="set-meta">総点数：約 ${s.totalCount}点</div>
+      ${outAlert}
+
+      <button class="btn btn-primary" onclick="openSend('${s.id}')">
+        このセットを送る / お返しする
+      </button>
+      <button class="btn btn-secondary" onclick="view='items'; render();">
+        中身を見る・一部だけ貸し出す（通し番号）
+      </button>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700; font-size:17px; margin-bottom:10px;">ありがとう履歴（お礼の記録）</div>
+      ${logs.length === 0 ? '<p class="note">まだ記録がありません。</p>' : ''}
+      ${logs.map(l => `
+        <div class="log-item">
+          <div class="log-date">${l.date} ｜ ${l.text}</div>
+          <div style="margin-top:4px;">「${l.message}」</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function openSend(setId) {
+  const s = getSet(setId);
+  sendFromId = s.holderId;
+  sendToId = s.holderId === 'owner' ? 'm1' : 'owner';
+  pinUnlocked = false;
+  sendStamp = THANK_STAMPS[0];
+  sendMemo = '';
+  view = 'send';
+  window.scrollTo(0, 0);
+  render();
+}
+
+function renderSend(app) {
+  const s = getSet(selectedSetId);
+  const toMember = getMember(sendToId);
+  const isToOwner = toMember.isOwner;
+
+  app.innerHTML = `
+    <button class="back-link" onclick="view='detail'; render();">← 詳細に戻る</button>
+
+    <div class="card">
+      <div class="set-title" style="font-size:18px;">${s.name} を送る / お返しする</div>
+
+      <label>① 誰に送りますか？（送り先）</label>
+      <select onchange="sendToId=this.value; render();">
+        ${state.members.map(m => `<option value="${m.id}" ${m.id === sendToId ? 'selected' : ''}>${m.name}</option>`).join('')}
+      </select>
+
+      <div class="shipping-box ${isToOwner ? 'shipping-prepaid' : 'shipping-cod'}">
+        ${isToOwner
+          ? '<strong>【元払い】お送りする方のご負担です</strong><br><span style="font-size:14px;">大元のご提供者様へお返しする時のルールです。</span>'
+          : '<strong>【着払い】お受け取りになる方のご負担です</strong><br><span style="font-size:14px;">メンバー同士で回す時のルールです。</span>'
+        }
+      </div>
+
+      ${pinUnlocked ? `
+        <div class="address-box">
+          <div style="font-size:14px; color:var(--muted);">送り先のご住所</div>
+          <div style="font-weight:700; margin-top:2px;">${toMember.shortName}</div>
+          <div>${toMember.zip} ${toMember.address}</div>
+          <div>TEL：${toMember.phone}</div>
+          <button class="btn btn-secondary btn-small" onclick="copyText('${toMember.zip} ${toMember.address} ${toMember.shortName} ${toMember.phone}', 'ご住所')">住所をコピーする</button>
+        </div>
+      ` : `
+        <div class="address-box">
+          <div style="font-size:15px; margin-bottom:6px;">プライバシー保護のため、合言葉を入力すると住所が表示されます。</div>
+          <input type="password" id="pinInput" placeholder="4桁の合言葉（試作：1234）" inputmode="numeric" maxlength="4">
+          <button class="btn btn-secondary btn-small" onclick="checkPin()">送り先住所を見る</button>
+        </div>
+      `}
+
+      ${!isToOwner ? `
+        <label>② 返却予定日の目安</label>
+        <div class="chip-group">
+          ${[3, 7, 14].map(d => `<button class="chip ${sendDueDays===d?'active':''}" onclick="sendDueDays=${d}; render();">${d===7?'1週間後':d===14?'2週間後':'3日後'}</button>`).join('')}
+        </div>
+      ` : ''}
+
+      <label>③ ひとこと感謝を添える（選ぶだけ）</label>
+      <div class="chip-group">
+        ${THANK_STAMPS.map(st => `<button class="chip ${sendStamp===st?'active':''}" onclick="sendStamp='${st}'; render();">${st}</button>`).join('')}
+      </div>
+      <textarea rows="2" placeholder="自由にひと言書きたい場合（空欄でも大丈夫です）" oninput="sendMemo=this.value">${sendMemo}</textarea>
+
+      <button class="btn btn-green" style="margin-top:20px;" onclick="submitSend()">
+        記録して、LINE報告文をつくる
+      </button>
+    </div>
+  `;
+}
+
+function checkPin() {
+  const val = document.getElementById('pinInput').value.trim();
+  if (val === DEMO_PIN) {
+    pinUnlocked = true;
+    render();
+    showToast('住所を表示しました');
+  } else {
+    alert('合言葉が違います（試作版は 1234 です）');
+  }
+}
+
+function submitSend() {
+  const s = getSet(selectedSetId);
+  const fromM = getMember(sendFromId);
+  const toM = getMember(sendToId);
+  const isToOwner = toM.isOwner;
+  const shipLabel = isToOwner ? '元払い' : '着払い';
+  const finalMsg = sendMemo.trim() || sendStamp;
+
+  s.holderId = toM.id;
+  s.dueDate = isToOwner ? '' : addDaysStr(sendDueDays);
+
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}/${today.getMonth()+1}/${today.getDate()}`;
+  state.logs.unshift({
+    id: Date.now(),
+    setId: s.id,
+    date: dateStr,
+    text: `${fromM.shortName} → ${toM.shortName}（${shipLabel}）`,
+    message: finalMsg
+  });
+  saveState();
+
+  lastLineMessage = `${toM.shortName}\nいつもありがとうございます。\n本日、${s.name}をお送りいたしました（${shipLabel}）。\n\n「${finalMsg}」\n\n到着までどうぞよろしくお願いいたします。`;
+  view = 'lineCopy';
+  window.scrollTo(0, 0);
+  render();
+}
+
+function renderLineCopy(app) {
+  app.innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div style="font-size:24px; font-weight:700; color:var(--green-text); margin-bottom:8px;">記録しました！</div>
+      <p style="margin:0 0 12px;">LINEグループにそのまま貼れる、丁寧なご挨拶文を作成しました。</p>
+      <textarea rows="7" id="lineTextArea" readonly>${lastLineMessage}</textarea>
+      <button class="btn btn-primary" onclick="copyText(lastLineMessage, 'LINE報告文')">この文章をコピーする</button>
+      <button class="btn btn-secondary" onclick="view='detail'; render();">セットの詳細に戻る</button>
+    </div>
+  `;
+}
+
+function renderItems(app) {
+  const s = getSet(selectedSetId);
+  const cats = ['すべて', ...new Set(s.items.map(i => i.category))];
+  const filtered = s.items.filter(i => {
+    const matchCat = selectedCategory === 'すべて' || i.category === selectedCategory;
+    const matchText = !itemSearch || i.id.includes(itemSearch) || i.name.includes(itemSearch);
+    return matchCat && matchText;
+  });
+
+  app.innerHTML = `
+    <button class="back-link" onclick="view='detail'; render();">← 詳細に戻る</button>
+    <div class="card">
+      <div class="set-title" style="font-size:18px;">${s.name} の中身（試作サンプル）</div>
+      <p class="note">袋の通し番号で探して、一部だけ貸し出し・返却を切り替えられます。</p>
+
+      <input type="text" placeholder="番号や商品名で探す（例：A-03）" value="${itemSearch}" oninput="itemSearch=this.value; render();">
+
+      <div class="chip-group" style="margin-bottom:12px;">
+        ${cats.map(c => `<button class="chip ${selectedCategory===c?'active':''}" onclick="selectedCategory='${c}'; render();">${c}</button>`).join('')}
+      </div>
+
+      ${filtered.map(i => {
+        const isOut = !!i.holderId;
+        return `
+          <div class="item-row">
+            <div>
+              <div><span class="item-id">${i.id}</span><strong>${i.name}</strong></div>
+              <div class="note" style="margin-top:2px;">
+                ${isOut ? `<span style="color:var(--red-text); font-weight:700;">別出し中：${getMember(i.holderId).shortName}</span>` : 'ケース内にあり'}
+              </div>
+            </div>
+            <button class="btn ${isOut?'btn-green':'btn-secondary'} btn-small" onclick="toggleItem('${i.id}')">
+              ${isOut ? '戻す' : '一部貸出'}
+            </button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function toggleItem(itemId) {
+  const s = getSet(selectedSetId);
+  const item = s.items.find(i => i.id === itemId);
+  if (item.holderId) {
+    item.holderId = null;
+    item.dueDate = '';
+    showToast(`${item.id} をケースに戻しました`);
+  } else {
+    item.holderId = 'm2'; // 試作版では仮で鈴木様へ貸出
+    item.dueDate = addDaysStr(7);
+    showToast(`${item.id} を個別貸出にしました`);
+  }
+  saveState();
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
