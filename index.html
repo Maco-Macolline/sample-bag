@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sample Bag｜サンプル貸し借り管理</title>
+  <title>サンプルバックの旅｜移動管理アプリ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: #f8f6f3; color: #2c2523; margin: 0; padding-bottom: 80px; }
+    body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: #f8f6f3; color: #2c2523; margin: 0; padding-bottom: 90px; }
     .chip-active { background: #7c2d12 !important; color: #fff !important; border-color: #7c2d12 !important; }
   </style>
 </head>
@@ -19,8 +19,8 @@
     <div class="bg-white rounded-3xl shadow-lg border border-stone-200 max-w-md w-full p-5 space-y-4">
       <div class="text-center">
         <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 text-2xl mb-2">👜</div>
-        <h1 class="text-xl font-bold text-stone-800">Sample Bag</h1>
-        <p class="text-xs text-stone-500 mt-1">サンプル貸し借り管理</p>
+        <h1 class="text-xl font-bold text-stone-800">サンプルバックの旅</h1>
+        <p class="text-xs text-stone-500 mt-1">移動管理アプリ</p>
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 bg-stone-100 p-1 rounded-xl">
@@ -74,8 +74,8 @@
             </div>
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-stone-500 mb-0.5">ご住所</label>
-            <input id="suAddress" type="text" placeholder="都道府県から入力" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs bg-stone-50" />
+            <label class="block text-[10px] font-bold text-stone-500 mb-0.5">ご住所（都道府県から入力すると移動日数が計算されます）</label>
+            <input id="suAddress" type="text" placeholder="東京都..." class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs bg-stone-50" />
           </div>
           <div>
             <label class="block text-[10px] font-bold text-stone-500 mb-0.5">電話番号</label>
@@ -94,21 +94,70 @@
       <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
         <div>
           <h1 class="text-base font-bold text-stone-800 flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-700"></span>Sample Bag
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-700"></span>サンプルバックの旅
           </h1>
           <p id="currentUserBadge" class="text-[11px] text-stone-600 font-bold">--</p>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap justify-end">
-          <button onclick="openMyProfileModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">👤 自分の設定</button>
-          <button onclick="openAdminModal()" class="px-2.5 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">⚙ 管理・代理登録</button>
+          <button onclick="openMyProfileModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">👤 設定</button>
+          <button onclick="openAdminModal()" class="px-2.5 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">⚙ 管理</button>
           <button onclick="loadAllData()" class="px-2 py-1.5 rounded-lg bg-stone-100 border border-stone-300 text-stone-700 text-xs font-bold">↻</button>
         </div>
       </div>
+
+      <!-- 借りたいサンプルを探す・依頼するボタン -->
+      <div class="max-w-3xl mx-auto px-3 pb-2">
+        <button onclick="openBorrowModal()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5">
+          🔍 借りたいサンプルと日程から候補を探す・依頼する
+        </button>
+      </div>
+
       <!-- グループ絞り込み -->
       <div id="groupFilterTabs" class="max-w-3xl mx-auto px-3 pb-2 flex gap-1.5 overflow-x-auto"></div>
     </header>
 
     <main class="max-w-3xl mx-auto px-3 pt-4 space-y-3" id="setsList"></main>
+  </div>
+
+  <!-- 借りたいサンプルを探す・依頼する モーダル -->
+  <div id="borrowModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+        <h2 class="text-sm font-bold text-stone-800">🔍 借りたいサンプルを探す・依頼する</h2>
+        <button onclick="closeModal('borrowModal')" class="text-stone-500 font-bold text-lg">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="block font-bold text-stone-600 mb-1">借りたいモノ（セット名・商品名・品番など）</label>
+          <input id="brItemQuery" type="text" placeholder="例：Aセット、ニッパービスチェ、101" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm font-bold bg-stone-50" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">希望着日</label>
+            <input id="brArrivalDate" type="date" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 font-bold bg-stone-50" />
+          </div>
+          <div>
+            <label class="block font-bold text-stone-600 mb-1">次の出荷可能日</label>
+            <input id="brNextShipDate" type="date" class="w-full border border-stone-300 rounded-xl px-2.5 py-2 font-bold bg-stone-50" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-stone-600 mb-1">受け取り・出荷場所（ご自身の登録住所）</label>
+          <select id="brShipFromAddr" class="w-full border border-stone-300 rounded-xl px-3 py-2 font-bold bg-stone-50"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-stone-600 mb-1">メモ（任意）</label>
+          <input id="brNote" type="text" placeholder="例：試着会で使用予定です" class="w-full border border-stone-300 rounded-xl px-3 py-2 bg-stone-50" />
+        </div>
+        <button onclick="findBorrowCandidates()" class="w-full py-2.5 rounded-xl bg-amber-700 text-white font-bold text-xs shadow">候補を自動判定して表示する</button>
+      </div>
+
+      <div id="brCandidatesArea" class="hidden border-t border-stone-200 pt-3 space-y-2">
+        <h3 class="text-xs font-bold text-stone-800">借りられそうな候補（移動日数の目安つき）</h3>
+        <div id="brCandidatesList" class="space-y-2"></div>
+      </div>
+    </div>
   </div>
 
   <!-- 自分の設定（敬称・グループ・複数住所）モーダル -->
@@ -126,7 +175,7 @@
             <input id="mpName" type="text" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm font-bold bg-stone-50" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-stone-600 mb-1">敬称（自分で変更可）</label>
+            <label class="block text-[11px] font-bold text-stone-600 mb-1">敬称（変更可）</label>
             <select id="mpHonorific" class="w-full border border-stone-300 rounded-lg px-2 py-2 text-sm font-bold bg-stone-50"></select>
           </div>
         </div>
@@ -145,9 +194,7 @@
       </div>
 
       <div class="border-t border-stone-200 pt-3 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-stone-800">📍 送り先住所一覧（自宅・アトリエなど）</h3>
-        </div>
+        <h3 class="text-xs font-bold text-stone-800">📍 送り先住所一覧（自宅・アトリエなど）</h3>
         <div id="mpAddressList" class="space-y-2"></div>
 
         <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2">
@@ -168,7 +215,7 @@
     </div>
   </div>
 
-  <!-- 送る / お返しする モーダル -->
+  <!-- 送る / お返しする モーダル（配送会社・伝票番号・写メ対応） -->
   <div id="sendModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 space-y-3 shadow-xl">
       <div class="flex items-center justify-between border-b border-stone-200 pb-2">
@@ -189,8 +236,34 @@
         </div>
       </div>
 
+      <div class="border-t border-stone-100 pt-2 space-y-2">
+        <label class="block text-xs font-bold text-stone-600">配送会社を選択</label>
+        <div class="grid grid-cols-3 gap-1.5" id="carrierChips">
+          <button type="button" onclick="selectCarrier('ヤマト運輸')" data-carrier="ヤマト運輸" class="carrier-btn py-2 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-bold">ヤマト運輸</button>
+          <button type="button" onclick="selectCarrier('佐川急便')" data-carrier="佐川急便" class="carrier-btn py-2 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-bold">佐川急便</button>
+          <button type="button" onclick="selectCarrier('日本郵便')" data-carrier="日本郵便" class="carrier-btn py-2 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-bold">日本郵便</button>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-stone-600 mb-1">伝票番号（手入力）</label>
+          <input id="sendTrackingNo" type="text" placeholder="例：1234-5678-9012" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold bg-stone-50" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-stone-600 mb-1">送り状の写メ（カメラ・アルバムから取り込み）</label>
+          <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50/50 text-amber-900 text-xs font-bold cursor-pointer">
+            📷 送り状を撮影・選択する
+            <input id="sendSlipFile" type="file" accept="image/*" capture="environment" onchange="onSlipFileSelected(event)" class="hidden" />
+          </label>
+          <div id="sendSlipPreviewWrap" class="hidden mt-2 relative">
+            <img id="sendSlipPreview" src="" alt="送り状プレビュー" class="w-full max-h-40 object-contain rounded-lg border border-stone-200 bg-stone-50" />
+            <button type="button" onclick="clearSlipPhoto()" class="absolute top-1 right-1 bg-black/70 text-white text-[10px] font-bold px-2 py-1 rounded">削除</button>
+          </div>
+        </div>
+      </div>
+
       <div>
-        <label class="block text-xs font-bold text-stone-600 mb-1">メモ（伝票番号・一言など）</label>
+        <label class="block text-xs font-bold text-stone-600 mb-1">メモ（一言など）</label>
         <input id="sendMemo" type="text" placeholder="例：明日午前中着で手配しました" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs bg-stone-50" />
       </div>
 
@@ -206,7 +279,6 @@
         <button onclick="closeModal('adminModal')" class="text-stone-500 font-bold text-lg">✕</button>
       </div>
 
-      <!-- 代理でセット追加（QRあり / QRなし対応） -->
       <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2">
         <h3 class="text-xs font-bold text-stone-800">＋ サンプルセットを代理登録する</h3>
         <input id="adSetName" type="text" placeholder="セット名（例：本社-1セット / Eセット）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white" />
@@ -227,7 +299,6 @@
         <button onclick="adminAddSet()" class="w-full py-2 rounded-lg bg-stone-800 text-white font-bold text-xs">このセットを登録する</button>
       </div>
 
-      <!-- 67商品からセットの中身を追加 -->
       <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2">
         <h3 class="text-xs font-bold text-amber-950">＋ 67商品からセットの中身を追加</h3>
         <select id="adItemSet" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white"></select>
@@ -246,24 +317,25 @@
     // ★ ここだけご自身のキーに書き換えてください ★
     const SUPABASE_URL = 'https://zueehheexklfcgmnrkjd.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_P2PWq-vfY-mwg9xQcYN0Cw_l4Yj6HwU';
-    const DEMO_PIN = '1234'; // 送り先住所を見るための合言葉（あとで変更可能）
+    const DEMO_PIN = '1234'; // 送り先住所を見るための合言葉
     const HONORIFICS = ['GC', 'GA', 'GM', 'GE', 'GP', 'VCLP', 'CLP', 'CRP', 'WCRP'];
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let members = [], addresses = [], sets = [], products = [], items = [];
+    let members = [], addresses = [], sets = [], products = [], items = [], borrowRequests = [];
     let currentUser = null;
     let activeGroupFilter = 'すべて';
     let pinUnlocked = false;
-    let sendTargetSetId = null, selectedSendAddressId = null;
-    let selectedGroups = { su: 'いつものグループ', mp: 'いつものグループ', ad: 'いつものグループ' };
+    let sendTargetSetId = null, selectedSendAddressId = null, selectedCarrier = '', sendSlipDataUrl = '';
+    let selectedGroups = { su: '', mp: '', ad: '' };
 
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function formatMemberName(m) { return m ? `${m.name}${m.honorific ? ' ' + m.honorific : ''}` : '未設定'; }
+
     function getExistingGroups() {
-      const s = new Set(['いつものグループ']);
-      members.forEach(m => { if (m.group_name) s.add(m.group_name); });
-      sets.forEach(x => { if (x.owner_group) s.add(x.owner_group); });
+      const s = new Set();
+      members.forEach(m => { if (m.group_name && m.group_name.trim()) s.add(m.group_name.trim()); });
+      sets.forEach(x => { if (x.owner_group && x.owner_group.trim()) s.add(x.owner_group.trim()); });
       return Array.from(s);
     }
 
@@ -311,7 +383,12 @@
     function renderGroupChips(prefix) {
       const box = document.getElementById(`${prefix}GroupChips`);
       if (!box) return;
-      box.innerHTML = getExistingGroups().map(g =>
+      const groups = getExistingGroups();
+      if (!groups.length) {
+        box.innerHTML = '<span class="text-[11px] text-stone-400">まだグループがありません。下の「＋新しいグループ名を追加する」から入力してください。</span>';
+        return;
+      }
+      box.innerHTML = groups.map(g =>
         `<button type="button" onclick="pickExistingGroup('${prefix}','${escapeHtml(g)}')" class="px-2.5 py-1 rounded-full text-xs font-bold border ${selectedGroups[prefix] === g ? 'chip-active' : 'bg-white text-stone-700 border-stone-300'}">${escapeHtml(g)}</button>`
       ).join('');
     }
@@ -320,7 +397,58 @@
       const newWrap = document.getElementById(`${prefix}NewGroupWrap`);
       const newVal = document.getElementById(`${prefix}NewGroupInput`)?.value.trim();
       if (newWrap && !newWrap.classList.contains('hidden') && newVal) return newVal;
-      return selectedGroups[prefix] || 'いつものグループ';
+      return selectedGroups[prefix] || getExistingGroups()[0] || '未設定';
+    }
+
+    // 住所から都道府県エリアを判定して移動目安日数を計算
+    function detectRegion(addrText) {
+      const t = String(addrText || '');
+      if (/北海道/.test(t)) return 'hokkaido';
+      if (/沖縄/.test(t)) return 'okinawa';
+      if (/青森|岩手|宮城|秋田|山形|福島/.test(t)) return 'tohoku';
+      if (/茨城|栃木|群馬|埼玉|千葉|東京|神奈川|山梨|町田|横浜|川崎/.test(t)) return 'kanto';
+      if (/新潟|長野|富山|石川|福井/.test(t)) return 'koshinetsu';
+      if (/岐阜|静岡|愛知|三重/.test(t)) return 'tokai';
+      if (/滋賀|京都|大阪|兵庫|奈良|和歌山/.test(t)) return 'kansai';
+      if (/鳥取|島根|岡山|広島|山口/.test(t)) return 'chugoku';
+      if (/徳島|香川|愛媛|高知/.test(t)) return 'shikoku';
+      if (/福岡|佐賀|長崎|熊本|大分|宮崎|鹿児島/.test(t)) return 'kyushu';
+      return 'unknown';
+    }
+
+    function estimateTransitDays(fromAddr, toAddr) {
+      const r1 = detectRegion(fromAddr), r2 = detectRegion(toAddr);
+      if (r1 === 'unknown' || r2 === 'unknown') return 2;
+      if (r1 === 'okinawa' || r2 === 'okinawa' || r1 === 'hokkaido' || r2 === 'hokkaido') {
+        return r1 === r2 ? 1 : 3;
+      }
+      if (r1 === r2) return 1;
+      const near = {
+        kanto: ['tohoku','koshinetsu','tokai'],
+        tokai: ['kanto','koshinetsu','kansai'],
+        kansai: ['tokai','chugoku','shikoku','koshinetsu'],
+        chugoku: ['kansai','shikoku','kyushu'],
+        shikoku: ['kansai','chugoku'],
+        kyushu: ['chugoku'],
+        koshinetsu: ['kanto','tokai','kansai','tohoku'],
+        tohoku: ['kanto','koshinetsu']
+      };
+      return (near[r1] || []).includes(r2) ? 1 : 2;
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function subtractDays(dateStr, days) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return '';
+      d.setDate(d.getDate() - days);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
     }
 
     function populateHonorificSelect(elId, selectedVal) {
@@ -330,35 +458,36 @@
     }
 
     async function loadAllData() {
-      const [mRes, aRes, sRes, pRes, iRes] = await Promise.all([
+      const [mRes, aRes, sRes, pRes, iRes, brRes] = await Promise.all([
         db.from('members').select('*').order('name'),
         db.from('member_addresses').select('*').order('id'),
         db.from('sets').select('*').order('name'),
         db.from('products').select('*').order('product_code'),
-        db.from('items').select('*').order('code')
+        db.from('items').select('*').order('code'),
+        db.from('borrow_requests').select('*').order('desired_arrival_date', { ascending: true })
       ]);
       members = mRes.data || [];
       addresses = aRes.data || [];
       sets = sRes.data || [];
       products = pRes.data || [];
       items = iRes.data || [];
+      borrowRequests = brRes.data || [];
 
       populateHonorificSelect('suHonorific', 'GC');
       renderGroupChips('su');
 
       const loginSel = document.getElementById('loginMemberSelect');
       loginSel.innerHTML = members.length
-        ? members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(formatMemberName(m))}（${escapeHtml(m.group_name || 'いつものグループ')}）</option>`).join('')
+        ? members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(formatMemberName(m))}${m.group_name ? `（${escapeHtml(m.group_name)}）` : ''}</option>`).join('')
         : '<option value="">まだ登録がありません（「初めての方」へ）</option>';
 
       const savedId = localStorage.getItem('sample_bag_user_id');
-      if (savedId) {
-        currentUser = members.find(m => m.id === savedId) || null;
-      }
+      if (savedId) currentUser = members.find(m => m.id === savedId) || null;
+
       if (currentUser) {
         document.getElementById('authScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
-        document.getElementById('currentUserBadge').textContent = `${formatMemberName(currentUser)} / ${currentUser.group_name || 'いつものグループ'}`;
+        document.getElementById('currentUserBadge').textContent = `${formatMemberName(currentUser)}${currentUser.group_name ? ' / ' + currentUser.group_name : ''}`;
         renderGroupFilterTabs();
         renderSets();
       } else {
@@ -416,22 +545,41 @@
     }
 
     function renderSets() {
-      const filtered = activeGroupFilter === 'すべて' ? sets : sets.filter(s => (s.owner_group || 'いつものグループ') === activeGroupFilter);
+      const filtered = activeGroupFilter === 'すべて' ? sets : sets.filter(s => (s.owner_group || '') === activeGroupFilter);
       const box = document.getElementById('setsList');
       if (!filtered.length) {
-        box.innerHTML = '<div class="text-center text-xs text-stone-500 py-8">このグループのサンプルセットはまだ登録されていません。</div>';
+        box.innerHTML = '<div class="text-center text-xs text-stone-500 py-8">サンプルセットはまだ登録されていません。右上の「⚙ 管理」から登録できます。</div>';
         return;
       }
       box.innerHTML = filtered.map(s => {
         const holder = members.find(m => m.id === s.current_holder_id);
         const setItems = items.filter(i => i.set_id === s.id);
         const useQr = s.use_qr !== false;
+        const upcoming = borrowRequests.filter(r => r.target_set_id === s.id && r.status !== 'done' && r.status !== 'cancelled');
+
+        const upcomingHtml = upcoming.length ? `
+          <div class="mt-2 pt-2 border-t border-stone-100 space-y-1">
+            <div class="text-[10px] font-bold text-emerald-900">📅 今後の移動予定（${upcoming.length}件）</div>
+            ${upcoming.map(r => {
+              const reqMember = members.find(m => m.id === r.requester_id);
+              const fromMember = members.find(m => m.id === r.target_holder_id);
+              return `<div class="text-[11px] bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-emerald-900">${r.desired_arrival_date ? formatShortDate(r.desired_arrival_date) + '着予定' : '日程未定'}</span>：
+                  ${fromMember ? escapeHtml(formatMemberName(fromMember)) : '保管者'} → <strong>${reqMember ? escapeHtml(formatMemberName(reqMember)) : '依頼者'}</strong>${r.ship_from_label ? `（${escapeHtml(r.ship_from_label)}）` : ''}
+                  ${r.next_ship_date ? `<span class="text-stone-500 ml-1">/ 次出荷:${formatShortDate(r.next_ship_date)}</span>` : ''}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        ` : '';
+
         return `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-2.5">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700">${escapeHtml(s.owner_group || 'いつものグループ')}</span>
+                  ${s.owner_group ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700">${escapeHtml(s.owner_group)}</span>` : ''}
                   ${useQr ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">QR管理あり</span>' : '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-900">QRなし（セット単位）</span>'}
                 </div>
                 <h2 class="text-base font-bold text-stone-900">${escapeHtml(s.name)}</h2>
@@ -441,16 +589,104 @@
             </div>
             ${s.memo ? `<div class="text-xs text-stone-600 bg-stone-50 rounded-lg px-2.5 py-1.5">${escapeHtml(s.memo)}</div>` : ''}
             ${setItems.length ? `<div class="text-[11px] text-stone-600 border-t border-stone-100 pt-2">登録商品：${setItems.length}点（${setItems.slice(0,3).map(i => escapeHtml(i.code || i.product_name)).join(', ')}${setItems.length > 3 ? '…' : ''}）</div>` : ''}
+            ${upcomingHtml}
           </div>
         `;
       }).join('');
     }
 
+    // 借りたいサンプル探し・依頼
+    function openBorrowModal() {
+      if (!currentUser) return;
+      const myAddrs = addresses.filter(a => a.member_id === currentUser.id);
+      document.getElementById('brShipFromAddr').innerHTML = myAddrs.length
+        ? myAddrs.map(a => `<option value="${a.id}">${escapeHtml(a.label)}（${escapeHtml(a.address || '住所未入力')}）</option>`).join('')
+        : '<option value="">住所未登録（設定から追加してください）</option>';
+      document.getElementById('brCandidatesArea').classList.add('hidden');
+      document.getElementById('borrowModal').classList.remove('hidden');
+    }
+
+    function findBorrowCandidates() {
+      const q = document.getElementById('brItemQuery').value.trim().toLowerCase();
+      const arrival = document.getElementById('brArrivalDate').value;
+      const addrId = Number(document.getElementById('brShipFromAddr').value);
+      const myAddr = addresses.find(a => a.id === addrId);
+      const toAddrText = myAddr ? myAddr.address : (currentUser?.address || '');
+
+      const matchedSets = sets.filter(s => {
+        if (!q) return true;
+        if ((s.name || '').toLowerCase().includes(q) || (s.memo || '').toLowerCase().includes(q) || (s.owner_group || '').toLowerCase().includes(q)) return true;
+        return items.some(i => i.set_id === s.id && (`${i.code} ${i.product_name} ${i.size} ${i.color}`.toLowerCase().includes(q)));
+      });
+
+      const listEl = document.getElementById('brCandidatesList');
+      document.getElementById('brCandidatesArea').classList.remove('hidden');
+
+      if (!matchedSets.length) {
+        listEl.innerHTML = '<div class="text-xs text-stone-500 py-3">条件に合うセットが見つかりませんでした。文字を短くして検索してみてください。</div>';
+        return;
+      }
+
+      listEl.innerHTML = matchedSets.map(s => {
+        const holder = members.find(m => m.id === s.current_holder_id);
+        const holderAddr = holder ? (addresses.find(a => a.member_id === holder.id && a.is_default) || addresses.find(a => a.member_id === holder.id)) : null;
+        const days = estimateTransitDays(holderAddr?.address || holder?.address || '', toAddrText);
+        const shipBy = arrival ? subtractDays(arrival, days) : '';
+
+        return `
+          <div class="p-3 rounded-xl border border-stone-200 bg-stone-50 space-y-1.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-stone-900">${escapeHtml(s.name)}</div>
+                <div class="text-stone-600">現在の保管者：<strong>${holder ? escapeHtml(formatMemberName(holder)) : '未設定'}</strong></div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px] shrink-0">移動目安：約${days}日</span>
+            </div>
+            ${shipBy ? `<div class="text-emerald-800 font-bold">👉 希望着日に間に合う発送目安：${shipBy} まで</div>` : ''}
+            <button onclick="submitBorrowRequest('${escapeHtml(s.id)}', ${days})" class="w-full py-2 rounded-lg bg-emerald-700 text-white font-bold text-xs mt-1">このセットを依頼してLINE文をコピー</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitBorrowRequest(setId, days) {
+      const s = sets.find(x => x.id === setId);
+      const holder = members.find(m => m.id === s?.current_holder_id);
+      const desired_item = document.getElementById('brItemQuery').value.trim() || s?.name || '';
+      const desired_arrival_date = document.getElementById('brArrivalDate').value;
+      const next_ship_date = document.getElementById('brNextShipDate').value;
+      const addrId = Number(document.getElementById('brShipFromAddr').value);
+      const myAddr = addresses.find(a => a.id === addrId);
+      const ship_from_label = myAddr ? myAddr.label : '';
+      const note = document.getElementById('brNote').value.trim();
+
+      const { error } = await db.from('borrow_requests').insert({
+        requester_id: currentUser.id,
+        target_set_id: setId,
+        target_holder_id: holder ? holder.id : null,
+        desired_item,
+        desired_arrival_date,
+        next_ship_date,
+        ship_from_label,
+        status: 'requested',
+        note
+      });
+      if (error) { alert('依頼登録エラー: ' + error.message); return; }
+
+      const lineText = `【サンプル借用のお願い】\n${holder ? formatMemberName(holder) + '\n' : ''}${formatMemberName(currentUser)}です。\n\n■ 希望セット：${s?.name || desired_item}\n■ 希望着日：${desired_arrival_date || '相談'}\n■ 移動日数目安：約${days}日\n■ 次の出荷可能日：${next_ship_date || '相談'}\n■ 受取・出荷場所：${ship_from_label || '自宅'}\n${note ? '■ メモ：' + note : ''}\n\nよろしくお願いいたします！`;
+      try { await navigator.clipboard.writeText(lineText); } catch (e) {}
+
+      closeModal('borrowModal');
+      await loadAllData();
+      alert('依頼を登録して、セットの「今後の移動予定」に反映しました！\nLINE用の依頼文もコピーしたので、そのまま貼り付けて送れます。');
+    }
+
+    // 自分の設定
     function openMyProfileModal() {
       if (!currentUser) return;
       document.getElementById('mpName').value = currentUser.name || '';
       populateHonorificSelect('mpHonorific', currentUser.honorific || 'GC');
-      selectedGroups.mp = currentUser.group_name || 'いつものグループ';
+      selectedGroups.mp = currentUser.group_name || '';
       renderGroupChips('mp');
       document.getElementById('mpNewGroupWrap').classList.add('hidden');
       renderMyAddresses();
@@ -507,14 +743,46 @@
       renderMyAddresses();
     }
 
+    // 送る / 返す（配送会社・伝票番号・写メ対応）
+    function selectCarrier(name) {
+      selectedCarrier = name;
+      document.querySelectorAll('.carrier-btn').forEach(btn => {
+        btn.className = btn.dataset.carrier === name
+          ? 'carrier-btn py-2 rounded-xl border border-amber-700 bg-amber-700 text-white text-xs font-bold'
+          : 'carrier-btn py-2 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-bold';
+      });
+    }
+
+    function onSlipFileSelected(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        sendSlipDataUrl = ev.target.result;
+        document.getElementById('sendSlipPreview').src = sendSlipDataUrl;
+        document.getElementById('sendSlipPreviewWrap').classList.remove('hidden');
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function clearSlipPhoto() {
+      sendSlipDataUrl = '';
+      document.getElementById('sendSlipFile').value = '';
+      document.getElementById('sendSlipPreviewWrap').classList.add('hidden');
+    }
+
     function openSendModal(setId) {
       sendTargetSetId = setId;
+      selectedCarrier = '';
+      clearSlipPhoto();
+      selectCarrier('');
+      document.getElementById('sendTrackingNo').value = '';
+      document.getElementById('sendMemo').value = '';
       const s = sets.find(x => x.id === setId);
       document.getElementById('sendModalTitle').textContent = `「${s ? s.name : ''}」を送る / お返しする`;
       document.getElementById('sendTargetMember').innerHTML = members.map(m =>
-        `<option value="${escapeHtml(m.id)}">${escapeHtml(formatMemberName(m))}（${escapeHtml(m.group_name || 'いつものグループ')}）</option>`
+        `<option value="${escapeHtml(m.id)}">${escapeHtml(formatMemberName(m))}${m.group_name ? `（${escapeHtml(m.group_name)}）` : ''}</option>`
       ).join('');
-      document.getElementById('sendMemo').value = '';
       renderSendAddresses();
       document.getElementById('sendModal').classList.remove('hidden');
     }
@@ -560,6 +828,7 @@
       const targetId = document.getElementById('sendTargetMember').value;
       const target = members.find(m => m.id === targetId);
       const addr = addresses.find(a => a.id === selectedSendAddressId);
+      const tracking_number = document.getElementById('sendTrackingNo').value.trim();
       const memo = document.getElementById('sendMemo').value.trim();
 
       const { error } = await db.from('sets').update({ current_holder_id: targetId }).eq('id', sendTargetSetId);
@@ -570,6 +839,9 @@
         action: 'send',
         from_member_id: currentUser ? currentUser.id : null,
         to_member_id: targetId,
+        carrier: selectedCarrier,
+        tracking_number,
+        slip_photo: sendSlipDataUrl,
         note: `${addr ? `［${addr.label}］` : ''} ${memo}`.trim()
       });
 
@@ -578,11 +850,12 @@
       alert(`${formatMemberName(target)}${addr ? `［${addr.label}］` : ''}へ送付記録を保存しました！`);
     }
 
+    // 管理・代理登録
     function openAdminModal() {
-      selectedGroups.ad = 'いつものグループ';
+      selectedGroups.ad = getExistingGroups()[0] || '';
       renderGroupChips('ad');
       document.getElementById('adNewGroupWrap').classList.add('hidden');
-      document.getElementById('adItemSet').innerHTML = sets.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}（${escapeHtml(s.owner_group || 'いつものグループ')}）</option>`).join('');
+      document.getElementById('adItemSet').innerHTML = sets.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.owner_group ? `（${escapeHtml(s.owner_group)}）` : ''}</option>`).join('');
       document.getElementById('adItemProduct').innerHTML = products.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
       onAdminProductChange();
       document.getElementById('adminModal').classList.remove('hidden');
