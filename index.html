@@ -113,9 +113,7 @@
     </header>
 
     <main class="max-w-3xl mx-auto px-3 pt-4 space-y-4">
-      <!-- ★ 自分専用ダッシュボード（確認・予定 / 手元にあるもの / 貸し出し中） ★ -->
       <section id="myNotificationsArea" class="hidden space-y-2.5"></section>
-      <!-- セット一覧 -->
       <section id="setsList" class="space-y-3"></section>
     </main>
   </div>
@@ -246,7 +244,7 @@
     </div>
   </div>
 
-  <!-- 送る / お返しする モーダル（合言葉なし・指定された送り先だけ表示） -->
+  <!-- 送る / お返しする モーダル -->
   <div id="sendModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 space-y-3 shadow-xl">
       <div class="flex items-center justify-between border-b border-stone-200 pb-2">
@@ -294,65 +292,101 @@
     </div>
   </div>
 
-  <!-- 管理者・代理登録モーダル -->
-  <div id="adminModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 space-y-4 shadow-xl">
+  <!-- ★ 管理者・代理登録モーダル（PCでは大画面2列・スマホでは縦1列） ★ -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-2 md:p-6">
+    <div class="bg-white rounded-2xl w-full max-w-md md:max-w-5xl max-h-[92vh] overflow-y-auto p-4 md:p-6 space-y-4 shadow-xl">
       <div class="flex items-center justify-between border-b border-stone-200 pb-2">
-        <h2 class="text-sm font-bold text-stone-800">⚙ 管理・代理登録メニュー</h2>
-        <button onclick="closeModal('adminModal')" class="text-stone-500 font-bold text-lg">✕</button>
+        <h2 class="text-sm md:text-base font-bold text-stone-800">⚙ 管理・代理登録メニュー</h2>
+        <button onclick="closeModal('adminModal')" class="text-stone-500 font-bold text-lg px-2">✕</button>
       </div>
 
-      <!-- ★ 上の枠：新しいサンプルBAGをつくる ★ -->
-      <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2">
-        <h3 class="text-sm font-bold text-stone-900">👜 新しいサンプルBAGをつくる</h3>
-        <input id="adSetName" type="text" placeholder="セット名（例：花まるセット / Eセット）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white" />
-        <div>
-          <label class="block text-[10px] font-bold text-stone-500 mb-0.5">提供元グループ</label>
-          <div id="adGroupChips" class="flex flex-wrap gap-1.5 mb-1"></div>
-          <button type="button" onclick="toggleNewGroupInput('ad')" class="text-[10px] font-bold text-amber-800 underline">＋ 新しいグループ名を入力</button>
-          <div id="adNewGroupWrap" class="hidden mt-1.5 space-y-1">
-            <input id="adNewGroupInput" type="text" oninput="checkSimilarGroups('ad')" placeholder="新しいグループ名（例：本社）" class="w-full border border-amber-400 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-            <div id="adSimilarAlert" class="hidden p-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] space-y-1"></div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        <!-- 左カラム：新しいサンプルBAGをつくる -->
+        <div class="md:col-span-4 bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-2.5">
+          <h3 class="text-sm font-bold text-stone-900">👜 新しいサンプルBAGをつくる</h3>
+          <input id="adSetName" type="text" placeholder="セット名（例：花まるセット / Eセット）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white" />
+          <div>
+            <label class="block text-[10px] font-bold text-stone-500 mb-0.5">提供元グループ</label>
+            <div id="adGroupChips" class="flex flex-wrap gap-1.5 mb-1"></div>
+            <button type="button" onclick="toggleNewGroupInput('ad')" class="text-[10px] font-bold text-amber-800 underline">＋ 新しいグループ名を入力</button>
+            <div id="adNewGroupWrap" class="hidden mt-1.5 space-y-1">
+              <input id="adNewGroupInput" type="text" oninput="checkSimilarGroups('ad')" placeholder="新しいグループ名（例：本社）" class="w-full border border-amber-400 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <div id="adSimilarAlert" class="hidden p-2 rounded-lg bg-amber-50 border border-amber-300 text-[11px] space-y-1"></div>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold text-stone-700 cursor-pointer py-1">
+            <input id="adUseQr" type="checkbox" checked class="accent-amber-700" />
+            QR・個別番号管理をする（本社・別グループはOFF推奨）
+          </label>
+          <input id="adSetMemo" type="text" placeholder="中身メモ（例：下着フルセット）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs bg-white" />
+          <button onclick="adminAddSet()" class="w-full py-2.5 rounded-lg bg-stone-800 text-white font-bold text-xs">このセットを登録する</button>
+        </div>
+
+        <!-- 右カラム：サンプルBAGの中身を入れる（シリーズ＋サイズ複数＋色紐づけ＋CSV） -->
+        <div class="md:col-span-8 bg-amber-50/60 border border-amber-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm font-bold text-amber-950">📦 サンプルBAGの中身を入れる</h3>
+            <span id="adProductUpdated" class="text-[10px] font-bold text-amber-800 bg-white px-2 py-0.5 rounded-full border border-amber-200">更新日: --</span>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-stone-700 mb-1">1. 入れる先のサンプルBAGを選ぶ</label>
+            <select id="adItemSet" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white"></select>
+          </div>
+
+          <!-- タブ切替：画面で選ぶ vs CSV一括登録 -->
+          <div class="grid grid-cols-2 gap-1.5 bg-amber-100/70 p-1 rounded-xl">
+            <button id="adTabManual" type="button" onclick="switchAdminAddTab('manual')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-amber-950 shadow-sm">画面で選んで追加</button>
+            <button id="adTabCsv" type="button" onclick="switchAdminAddTab('csv')" class="py-1.5 rounded-lg text-xs font-bold text-amber-900">CSVで一括登録</button>
+          </div>
+
+          <!-- 手動（画面で選ぶ）タブ -->
+          <div id="adManualPanel" class="space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-bold text-stone-700">2. シリーズから商品を選ぶ（全<span id="adProductCount">67</span>商品）</label>
+                <button type="button" onclick="clearSelectedProducts()" class="text-[10px] font-bold text-rose-700 underline">選択クリア</button>
+              </div>
+              <div id="adSeriesProductList" class="space-y-1.5 max-h-64 md:max-h-72 overflow-y-auto pr-0.5"></div>
+            </div>
+
+            <!-- 選んだ商品のサイズ複数チェック＆色紐づけ -->
+            <div id="adSelectedItemsConfig" class="hidden space-y-2 border-t border-amber-200 pt-2">
+              <div class="text-[11px] font-bold text-amber-950">3. サイズをチェック（複数OK）して、色・管理番号を紐づける</div>
+              <div id="adSelectedItemsRows" class="space-y-2.5"></div>
+            </div>
+
+            <button id="adBulkAddBtn" onclick="adminAddSelectedItems()" class="w-full py-2.5 rounded-lg bg-amber-700 text-white font-bold text-xs shadow">
+              選んだ商品をセットに追加（0点）
+            </button>
+          </div>
+
+          <!-- CSV一括登録タブ -->
+          <div id="adCsvPanel" class="hidden space-y-3 text-xs">
+            <div class="bg-white border border-amber-200 rounded-xl p-3 space-y-2">
+              <div class="font-bold text-stone-800">Excel・スプレッドシートでまとめて作る場合</div>
+              <p class="text-[11px] text-stone-600 leading-relaxed">
+                「ひな形CSV」をダウンロードして、<strong>商品名・サイズ・カラー・管理番号</strong>（QRなしなら空欄可）を入力して読み込んでください。
+              </p>
+              <button type="button" onclick="downloadCsvTemplate()" class="px-3 py-2 rounded-lg bg-stone-100 border border-stone-300 text-stone-800 font-bold text-xs">
+                ⬇ ひな形CSVをダウンロード
+              </button>
+            </div>
+
+            <div class="bg-white border border-dashed border-amber-400 rounded-xl p-3 space-y-2">
+              <label class="block font-bold text-amber-950">作成したCSVファイルを選択</label>
+              <input id="adCsvFile" type="file" accept=".csv,text/csv" onchange="onCsvFileSelected(event)" class="block w-full text-xs text-stone-700" />
+            </div>
+
+            <div id="adCsvPreviewWrap" class="hidden space-y-2">
+              <div class="font-bold text-emerald-900" id="adCsvPreviewCount">読み込みプレビュー：0件</div>
+              <div id="adCsvPreviewTable" class="max-h-52 overflow-y-auto bg-white border border-stone-200 rounded-xl p-2 text-[11px]"></div>
+              <button type="button" onclick="importCsvItems()" class="w-full py-2.5 rounded-lg bg-emerald-700 text-white font-bold text-xs shadow">
+                このCSVの内容をセットに一括追加する
+              </button>
+            </div>
           </div>
         </div>
-        <label class="flex items-center gap-2 text-xs font-bold text-stone-700 cursor-pointer py-1">
-          <input id="adUseQr" type="checkbox" checked class="accent-amber-700" />
-          QR・個別番号管理をする（本社・別グループはOFF推奨）
-        </label>
-        <input id="adSetMemo" type="text" placeholder="中身メモ（例：下着フルセット）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs bg-white" />
-        <button onclick="adminAddSet()" class="w-full py-2 rounded-lg bg-stone-800 text-white font-bold text-xs">このセットを登録する</button>
-      </div>
-
-      <!-- ★ 下の枠：サンプルBAGの中身を入れる（シリーズ仕分け・複数選択対応） ★ -->
-      <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2.5">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h3 class="text-sm font-bold text-amber-950">📦 サンプルBAGの中身を入れる</h3>
-          <span id="adProductUpdated" class="text-[10px] font-bold text-amber-800 bg-white px-2 py-0.5 rounded-full border border-amber-200">更新日: --</span>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold text-stone-700 mb-1">1. 入れる先のサンプルBAGを選ぶ</label>
-          <select id="adItemSet" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white"></select>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-[11px] font-bold text-stone-700">2. シリーズから商品を選ぶ（複数選択OK・全<span id="adProductCount">67</span>商品）</label>
-            <button type="button" onclick="clearSelectedProducts()" class="text-[10px] font-bold text-rose-700 underline">選択クリア</button>
-          </div>
-          <!-- シリーズごとの折りたたみチェックリスト -->
-          <div id="adSeriesProductList" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5"></div>
-        </div>
-
-        <!-- チェックした商品のサイズ・カラー・管理番号を一括入力 -->
-        <div id="adSelectedItemsConfig" class="hidden space-y-2 border-t border-amber-200 pt-2">
-          <div class="text-[11px] font-bold text-amber-950">3. 選んだ商品のサイズ・カラーを指定</div>
-          <div id="adSelectedItemsRows" class="space-y-2"></div>
-        </div>
-
-        <button id="adBulkAddBtn" onclick="adminAddSelectedItems()" class="w-full py-2.5 rounded-lg bg-amber-700 text-white font-bold text-xs shadow">
-          選んだ商品をセットに追加（0点）
-        </button>
       </div>
     </div>
   </div>
@@ -360,7 +394,7 @@
   <script>
     // ★★★ ここだけご自身のSupabaseキー（Publishable key）に書き換えてください ★★★
     const SUPABASE_URL = 'https://zueehheexklfcgmnrkjd.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_P2PWq-vfY-mwg9xQcYN0Cw_l4Yj6HwU';
+    const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY_HERE';
     // ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
 
     const HONORIFICS = ['GC', 'GA', 'GM', 'GE', 'GP', 'VCLP', 'CLP', 'CRP', 'WCRP'];
@@ -372,8 +406,10 @@
     let sendTargetSetId = null, selectedSendDest = null, selectedCarrier = '', sendSlipDataUrl = '';
     let rrTargetSetId = null;
     let selectedGroups = { su: '', mp: '', ad: '' };
-    // 管理モーダルでチェックされた商品IDのSet
-    let selectedProductIds = new Set();
+
+    // 複数商品・複数サイズ管理: { productId: { size: { color, code } } }
+    let selectedProductConfigs = {};
+    let parsedCsvRows = [];
 
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function formatMemberName(m) { return m ? `${m.name}${m.honorific ? ' ' + m.honorific : ''}` : '未設定'; }
@@ -502,7 +538,6 @@
       el.innerHTML = HONORIFICS.map(h => `<option value="${h}" ${h === selectedVal ? 'selected' : ''}>${h}</option>`).join('');
     }
 
-    // 商品からシリーズ名を推定（DBにseries / category列があればそれを優先）
     function getProductSeries(p) {
       if (p.series && String(p.series).trim()) return String(p.series).trim();
       if (p.category && String(p.category).trim()) return String(p.category).trim();
@@ -599,7 +634,7 @@
       await loadAllData();
     }
 
-    // ★ トップ画面の「自分専用ダッシュボード」 ★
+    // トップ画面の「自分専用ダッシュボード」
     function renderMyNotifications() {
       const box = document.getElementById('myNotificationsArea');
       if (!currentUser) { box.classList.add('hidden'); return; }
@@ -1109,7 +1144,19 @@
       alert(`${selectedSendDest.label} への送付記録を保存しました！`);
     }
 
-    // ★ 管理・代理登録（オーナー限定：シリーズ仕分け・複数選択） ★
+    // ★ 管理・代理登録（PC大画面・サイズ複数チェック＋色紐づけ・CSV一括） ★
+    function switchAdminAddTab(tab) {
+      const isManual = tab === 'manual';
+      document.getElementById('adManualPanel').classList.toggle('hidden', !isManual);
+      document.getElementById('adCsvPanel').classList.toggle('hidden', isManual);
+      document.getElementById('adTabManual').className = isManual
+        ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-amber-950 shadow-sm'
+        : 'py-1.5 rounded-lg text-xs font-bold text-amber-900';
+      document.getElementById('adTabCsv').className = !isManual
+        ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-amber-950 shadow-sm'
+        : 'py-1.5 rounded-lg text-xs font-bold text-amber-900';
+    }
+
     function openAdminModal() {
       if (!currentUser || !currentUser.is_owner) return;
       selectedGroups.ad = getExistingGroups()[0] || '';
@@ -1145,20 +1192,20 @@
       const listEl = document.getElementById('adSeriesProductList');
       listEl.innerHTML = Object.keys(grouped).map((seriesName, idx) => {
         const prods = grouped[seriesName];
-        const checkedCount = prods.filter(p => selectedProductIds.has(String(p.id))).length;
+        const checkedCount = prods.filter(p => selectedProductConfigs[String(p.id)]).length;
         return `
           <details class="bg-white border border-stone-200 rounded-xl overflow-hidden" ${idx === 0 || checkedCount > 0 ? 'open' : ''}>
             <summary class="px-3 py-2 text-xs font-bold text-stone-800 bg-stone-50 cursor-pointer flex items-center justify-between select-none">
               <span>${escapeHtml(seriesName)}（${prods.length}）</span>
-              ${checkedCount ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-700 text-white">${checkedCount}選択中</span>` : ''}
+              ${checkedCount ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-700 text-white">${checkedCount}商品選択中</span>` : ''}
             </summary>
-            <div class="p-2 space-y-1">
+            <div class="p-2 grid grid-cols-1 sm:grid-cols-2 gap-1">
               ${prods.map(p => {
-                const isChecked = selectedProductIds.has(String(p.id));
+                const isChecked = !!selectedProductConfigs[String(p.id)];
                 return `
                   <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer ${isChecked ? 'bg-amber-50 font-bold text-amber-950' : 'hover:bg-stone-50 text-stone-700'}">
                     <input type="checkbox" class="accent-amber-700" ${isChecked ? 'checked' : ''} onchange="toggleProductSelection('${escapeHtml(p.id)}')" />
-                    <span>${escapeHtml(p.name)}</span>
+                    <span class="truncate">${escapeHtml(p.name)}</span>
                   </label>
                 `;
               }).join('')}
@@ -1170,49 +1217,110 @@
 
     function toggleProductSelection(pid) {
       const key = String(pid);
-      if (selectedProductIds.has(key)) selectedProductIds.delete(key);
-      else selectedProductIds.add(key);
+      if (selectedProductConfigs[key]) {
+        delete selectedProductConfigs[key];
+      } else {
+        const p = products.find(x => String(x.id) === key);
+        const firstSize = (p?.sizes && p.sizes.length) ? p.sizes[0] : 'フリー';
+        const firstColor = (p?.colors && p.colors.length) ? p.colors[0] : 'ブラック';
+        selectedProductConfigs[key] = { [firstSize]: { color: firstColor, code: '' } };
+      }
       renderSeriesProductList();
       renderSelectedItemsConfig();
     }
 
+    function toggleSizeSelection(pid, size) {
+      const key = String(pid);
+      if (!selectedProductConfigs[key]) selectedProductConfigs[key] = {};
+      if (selectedProductConfigs[key][size]) {
+        delete selectedProductConfigs[key][size];
+      } else {
+        const p = products.find(x => String(x.id) === key);
+        const firstColor = (p?.colors && p.colors.length) ? p.colors[0] : 'ブラック';
+        selectedProductConfigs[key][size] = { color: firstColor, code: '' };
+      }
+      renderSelectedItemsConfig();
+    }
+
+    function updateSizeConfig(pid, size, field, val) {
+      const key = String(pid);
+      if (selectedProductConfigs[key] && selectedProductConfigs[key][size]) {
+        selectedProductConfigs[key][size][field] = val;
+      }
+    }
+
     function clearSelectedProducts() {
-      selectedProductIds.clear();
+      selectedProductConfigs = {};
       renderSeriesProductList();
       renderSelectedItemsConfig();
+    }
+
+    function countTotalSelectedItems() {
+      let total = 0;
+      Object.values(selectedProductConfigs).forEach(sizeMap => {
+        total += Object.keys(sizeMap).length;
+      });
+      return total;
     }
 
     function renderSelectedItemsConfig() {
       const wrap = document.getElementById('adSelectedItemsConfig');
       const rows = document.getElementById('adSelectedItemsRows');
       const btn = document.getElementById('adBulkAddBtn');
-      const selected = products.filter(p => selectedProductIds.has(String(p.id)));
+      const pids = Object.keys(selectedProductConfigs);
+      const totalItems = countTotalSelectedItems();
 
-      btn.textContent = `選んだ商品をセットに追加（${selected.length}点）`;
-      if (!selected.length) {
+      btn.textContent = `選んだ商品をセットに追加（${totalItems}点）`;
+      if (!pids.length) {
         wrap.classList.add('hidden');
         rows.innerHTML = '';
         return;
       }
 
       wrap.classList.remove('hidden');
-      rows.innerHTML = selected.map(p => `
-        <div class="bg-white border border-amber-200 rounded-xl p-2.5 space-y-1.5 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-stone-900">${escapeHtml(p.name)}</span>
-            <button type="button" onclick="toggleProductSelection('${escapeHtml(p.id)}')" class="text-[10px] text-rose-600 font-bold">外す</button>
+      rows.innerHTML = pids.map(pid => {
+        const p = products.find(x => String(x.id) === pid);
+        if (!p) return '';
+        const sizes = (p.sizes && p.sizes.length) ? p.sizes : ['フリー'];
+        const colors = (p.colors && p.colors.length) ? p.colors : ['ブラック'];
+        const sizeMap = selectedProductConfigs[pid] || {};
+        const pickedSizes = Object.keys(sizeMap);
+
+        return `
+          <div class="bg-white border border-amber-200 rounded-xl p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-stone-900">${escapeHtml(p.name)}</span>
+              <button type="button" onclick="toggleProductSelection('${escapeHtml(pid)}')" class="text-[10px] text-rose-600 font-bold shrink-0">商品を外す</button>
+            </div>
+
+            <!-- サイズ複数チェックボタン -->
+            <div class="flex flex-wrap gap-1.5">
+              ${sizes.map(sz => {
+                const active = !!sizeMap[sz];
+                return `<button type="button" onclick="toggleSizeSelection('${escapeHtml(pid)}','${escapeHtml(sz)}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border ${active ? 'chip-active' : 'bg-stone-50 text-stone-700 border-stone-300'}">${escapeHtml(sz)}</button>`;
+              }).join('')}
+            </div>
+
+            <!-- 選んだサイズごとの色・管理番号 -->
+            ${pickedSizes.length ? `
+              <div class="space-y-1.5 pt-1 border-t border-stone-100">
+                ${pickedSizes.map(sz => {
+                  const cfg = sizeMap[sz];
+                  return `
+                    <div class="grid grid-cols-12 gap-1.5 items-center">
+                      <div class="col-span-3 sm:col-span-2 font-bold text-amber-950 bg-amber-50 px-2 py-1.5 rounded text-center">${escapeHtml(sz)}</div>
+                      <select onchange="updateSizeConfig('${escapeHtml(pid)}','${escapeHtml(sz)}','color',this.value)" class="col-span-5 border border-stone-300 rounded-lg px-2 py-1.5 text-[11px] bg-stone-50">
+                        ${colors.map(c => `<option value="${escapeHtml(c)}" ${cfg.color === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                      </select>
+                      <input type="text" value="${escapeHtml(cfg.code)}" oninput="updateSizeConfig('${escapeHtml(pid)}','${escapeHtml(sz)}','code',this.value)" placeholder="管理番号(空欄可)" class="col-span-4 sm:col-span-5 border border-stone-300 rounded-lg px-2 py-1.5 text-[11px] bg-stone-50" />
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<div class="text-[11px] text-stone-400">上のボタンからサイズを1つ以上選んでください</div>`}
           </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <select id="selSize_${escapeHtml(p.id)}" class="border border-stone-300 rounded-lg px-2 py-1.5 text-xs bg-stone-50">
-              ${(p.sizes || ['フリー']).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}
-            </select>
-            <select id="selColor_${escapeHtml(p.id)}" class="border border-stone-300 rounded-lg px-2 py-1.5 text-xs bg-stone-50">
-              ${(p.colors || ['ブラック']).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
-            </select>
-          </div>
-          <input id="selCode_${escapeHtml(p.id)}" type="text" placeholder="管理番号（例：A-01）※QRなしなら空欄可" class="w-full border border-stone-300 rounded-lg px-2 py-1.5 text-xs bg-stone-50" />
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function adminAddSet() {
@@ -1229,32 +1337,115 @@
       await loadAllData();
       openAdminModal();
       document.getElementById('adItemSet').value = id;
-      alert(`「${name}」をつくりました！下の枠から中身を追加できます。`);
+      alert(`「${name}」をつくりました！右（または下）の枠から中身を追加できます。`);
     }
 
     async function adminAddSelectedItems() {
       const set_id = document.getElementById('adItemSet').value;
-      const selected = products.filter(p => selectedProductIds.has(String(p.id)));
       if (!set_id) { alert('入れる先のサンプルBAGを選んでください'); return; }
-      if (!selected.length) { alert('追加したい商品にチェックを入れてください'); return; }
 
-      const inserts = selected.map(p => ({
-        set_id,
-        product_id: p.id,
-        product_name: p.name,
-        size: document.getElementById(`selSize_${p.id}`)?.value || (p.sizes?.[0] || 'フリー'),
-        color: document.getElementById(`selColor_${p.id}`)?.value || (p.colors?.[0] || 'ブラック'),
-        code: document.getElementById(`selCode_${p.id}`)?.value.trim() || ''
-      }));
+      const inserts = [];
+      Object.keys(selectedProductConfigs).forEach(pid => {
+        const p = products.find(x => String(x.id) === pid);
+        if (!p) return;
+        const sizeMap = selectedProductConfigs[pid];
+        Object.keys(sizeMap).forEach(sz => {
+          inserts.push({
+            set_id,
+            product_id: p.id,
+            product_name: p.name,
+            size: sz,
+            color: sizeMap[sz].color || (p.colors?.[0] || 'ブラック'),
+            code: (sizeMap[sz].code || '').trim()
+          });
+        });
+      });
+
+      if (!inserts.length) { alert('商品とサイズを1つ以上選んでください'); return; }
 
       const { error } = await db.from('items').insert(inserts);
       if (error) { alert('商品追加エラー: ' + error.message); return; }
 
-      selectedProductIds.clear();
+      selectedProductConfigs = {};
       await loadAllData();
       renderSeriesProductList();
       renderSelectedItemsConfig();
       alert(`${inserts.length}点の商品をサンプルBAGに追加しました！`);
+    }
+
+    // ★ CSV一括登録機能 ★
+    function downloadCsvTemplate() {
+      const header = '商品名,サイズ,カラー,管理番号\n';
+      const sample1 = '【101】ニッパービスチェ,65B,ミスティブラック(MB),\n';
+      const sample2 = '【101】ニッパービスチェ,70B,ミスティブラック(MB),\n';
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + header + sample1 + sample2], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sample-bag-items-template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function onCsvFileSelected(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = String(ev.target.result || '').replace(/^\uFEFF/, '');
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l);
+        parsedCsvRows = [];
+        lines.forEach((line, idx) => {
+          const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+          if (idx === 0 && (cols[0].includes('商品名') || cols[0].toLowerCase() === 'product_name')) return;
+          if (!cols[0]) return;
+          const product_name = cols[0];
+          const matchedProduct = products.find(p => p.name === product_name || p.name.includes(product_name));
+          parsedCsvRows.push({
+            product_id: matchedProduct ? matchedProduct.id : null,
+            product_name: matchedProduct ? matchedProduct.name : product_name,
+            size: cols[1] || 'フリー',
+            color: cols[2] || '',
+            code: cols[3] || ''
+          });
+        });
+
+        const wrap = document.getElementById('adCsvPreviewWrap');
+        document.getElementById('adCsvPreviewCount').textContent = `読み込みプレビュー：${parsedCsvRows.length}件`;
+        document.getElementById('adCsvPreviewTable').innerHTML = parsedCsvRows.length
+          ? `<table class="w-full text-left border-collapse">
+              <thead><tr class="border-b border-stone-200 text-stone-500"><th class="py-1 pr-2">商品名</th><th class="py-1 pr-2">サイズ</th><th class="py-1 pr-2">カラー</th><th class="py-1">管理番号</th></tr></thead>
+              <tbody>${parsedCsvRows.map(r => `<tr class="border-b border-stone-100"><td class="py-1 pr-2 font-bold">${escapeHtml(r.product_name)}</td><td class="py-1 pr-2">${escapeHtml(r.size)}</td><td class="py-1 pr-2">${escapeHtml(r.color)}</td><td class="py-1">${escapeHtml(r.code || '-')}</td></tr>`).join('')}</tbody>
+            </table>`
+          : '<div class="text-stone-400 py-2">有効な行が見つかりませんでした</div>';
+        wrap.classList.toggle('hidden', !parsedCsvRows.length);
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    async function importCsvItems() {
+      const set_id = document.getElementById('adItemSet').value;
+      if (!set_id) { alert('入れる先のサンプルBAGを選んでください'); return; }
+      if (!parsedCsvRows.length) return;
+
+      const inserts = parsedCsvRows.map(r => ({
+        set_id,
+        product_id: r.product_id,
+        product_name: r.product_name,
+        size: r.size,
+        color: r.color,
+        code: r.code
+      }));
+
+      const { error } = await db.from('items').insert(inserts);
+      if (error) { alert('CSV一括登録エラー: ' + error.message); return; }
+
+      parsedCsvRows = [];
+      document.getElementById('adCsvFile').value = '';
+      document.getElementById('adCsvPreviewWrap').classList.add('hidden');
+      await loadAllData();
+      alert(`${inserts.length}点の商品をCSVから一括追加しました！`);
     }
 
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
