@@ -302,9 +302,10 @@
         <button onclick="closeModal('adminModal')" class="text-stone-500 font-bold text-lg">✕</button>
       </div>
 
+      <!-- ★ 上の枠：新しいサンプルBAGをつくる ★ -->
       <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2">
-        <h3 class="text-xs font-bold text-stone-800">＋ サンプルセットを代理登録する</h3>
-        <input id="adSetName" type="text" placeholder="セット名（例：本社-1セット / Eセット）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white" />
+        <h3 class="text-sm font-bold text-stone-900">👜 新しいサンプルBAGをつくる</h3>
+        <input id="adSetName" type="text" placeholder="セット名（例：花まるセット / Eセット）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white" />
         <div>
           <label class="block text-[10px] font-bold text-stone-500 mb-0.5">提供元グループ</label>
           <div id="adGroupChips" class="flex flex-wrap gap-1.5 mb-1"></div>
@@ -318,23 +319,40 @@
           <input id="adUseQr" type="checkbox" checked class="accent-amber-700" />
           QR・個別番号管理をする（本社・別グループはOFF推奨）
         </label>
-        <input id="adSetMemo" type="text" placeholder="中身メモ（QRなし時の内訳など）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs bg-white" />
+        <input id="adSetMemo" type="text" placeholder="中身メモ（例：下着フルセット）" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs bg-white" />
         <button onclick="adminAddSet()" class="w-full py-2 rounded-lg bg-stone-800 text-white font-bold text-xs">このセットを登録する</button>
       </div>
 
-      <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2">
+      <!-- ★ 下の枠：サンプルBAGの中身を入れる（シリーズ仕分け・複数選択対応） ★ -->
+      <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h3 class="text-xs font-bold text-amber-950">＋ <span id="adProductCount">67</span>商品からセットの中身を追加</h3>
+          <h3 class="text-sm font-bold text-amber-950">📦 サンプルBAGの中身を入れる</h3>
           <span id="adProductUpdated" class="text-[10px] font-bold text-amber-800 bg-white px-2 py-0.5 rounded-full border border-amber-200">更新日: --</span>
         </div>
-        <select id="adItemSet" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white"></select>
-        <select id="adItemProduct" onchange="onAdminProductChange()" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white"></select>
-        <div class="grid grid-cols-2 gap-2">
-          <select id="adItemSize" class="border border-stone-300 rounded-lg px-2 py-2 text-xs bg-white"></select>
-          <select id="adItemColor" class="border border-stone-300 rounded-lg px-2 py-2 text-xs bg-white"></select>
+
+        <div>
+          <label class="block text-[11px] font-bold text-stone-700 mb-1">1. 入れる先のサンプルBAGを選ぶ</label>
+          <select id="adItemSet" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs font-bold bg-white"></select>
         </div>
-        <input id="adItemCode" type="text" placeholder="管理番号（例：A-01）※QRなしなら空欄可" class="w-full border border-stone-300 rounded-lg px-2.5 py-2 text-xs bg-white" />
-        <button onclick="adminAddItem()" class="w-full py-2 rounded-lg bg-amber-700 text-white font-bold text-xs">セットに商品を追加</button>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-[11px] font-bold text-stone-700">2. シリーズから商品を選ぶ（複数選択OK・全<span id="adProductCount">67</span>商品）</label>
+            <button type="button" onclick="clearSelectedProducts()" class="text-[10px] font-bold text-rose-700 underline">選択クリア</button>
+          </div>
+          <!-- シリーズごとの折りたたみチェックリスト -->
+          <div id="adSeriesProductList" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- チェックした商品のサイズ・カラー・管理番号を一括入力 -->
+        <div id="adSelectedItemsConfig" class="hidden space-y-2 border-t border-amber-200 pt-2">
+          <div class="text-[11px] font-bold text-amber-950">3. 選んだ商品のサイズ・カラーを指定</div>
+          <div id="adSelectedItemsRows" class="space-y-2"></div>
+        </div>
+
+        <button id="adBulkAddBtn" onclick="adminAddSelectedItems()" class="w-full py-2.5 rounded-lg bg-amber-700 text-white font-bold text-xs shadow">
+          選んだ商品をセットに追加（0点）
+        </button>
       </div>
     </div>
   </div>
@@ -354,6 +372,8 @@
     let sendTargetSetId = null, selectedSendDest = null, selectedCarrier = '', sendSlipDataUrl = '';
     let rrTargetSetId = null;
     let selectedGroups = { su: '', mp: '', ad: '' };
+    // 管理モーダルでチェックされた商品IDのSet
+    let selectedProductIds = new Set();
 
     function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function formatMemberName(m) { return m ? `${m.name}${m.honorific ? ' ' + m.honorific : ''}` : '未設定'; }
@@ -482,6 +502,21 @@
       el.innerHTML = HONORIFICS.map(h => `<option value="${h}" ${h === selectedVal ? 'selected' : ''}>${h}</option>`).join('');
     }
 
+    // 商品からシリーズ名を推定（DBにseries / category列があればそれを優先）
+    function getProductSeries(p) {
+      if (p.series && String(p.series).trim()) return String(p.series).trim();
+      if (p.category && String(p.category).trim()) return String(p.category).trim();
+      const code = String(p.product_code || '');
+      const name = String(p.name || '');
+      if (name.includes('レーシー') || name.includes('ララ') || /^10/.test(code)) return 'LALA Gracy（レーシー・定番）';
+      if (name.includes('ファントム') || name.includes('ニッパー') || name.includes('ファンタジー') || /^11|^12/.test(code)) return 'LALA Fantasy';
+      if (name.includes('バイブル') || name.includes('BiBi') || /bibi/i.test(name)) return 'BiBi Grant';
+      if (name.includes('X-mag') || name.includes('エックスマグ') || name.includes('ミカエル')) return 'X-mag（エックスマグ）';
+      if (name.includes('ソックス') || name.includes('レギンス') || name.includes('タイツ') || name.includes('アーム')) return 'レッグ・インナー小物';
+      if (name.includes('メンズ') || name.includes('男性')) return 'メンズ';
+      return 'その他・シリーズ';
+    }
+
     async function loadAllData() {
       const [mRes, aRes, sRes, pRes, iRes, brRes] = await Promise.all([
         db.from('members').select('*').order('name'),
@@ -571,7 +606,6 @@
 
       const alerts = [];
 
-      // 1. オーナー宛：返却確認が来ているセット
       if (currentUser.is_owner) {
         sets.filter(s => s.status === 'return_check').forEach(s => {
           const holder = members.find(m => m.id === s.current_holder_id);
@@ -587,7 +621,6 @@
         });
       }
 
-      // 2. 自分宛：返送先が届いているセット（自分が持っている）
       sets.filter(s => s.current_holder_id === currentUser.id && s.status === 'return_instructed').forEach(s => {
         alerts.push(`
           <div class="bg-rose-50 border border-rose-300 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
@@ -600,7 +633,6 @@
         `);
       });
 
-      // 3. 自分宛：発送依頼・受け取り予定
       borrowRequests.filter(r => r.status !== 'done' && r.status !== 'cancelled' && (r.target_holder_id === currentUser.id || r.requester_id === currentUser.id)).forEach(r => {
         const s = sets.find(x => x.id === r.target_set_id);
         const isSender = r.target_holder_id === currentUser.id;
@@ -616,7 +648,6 @@
         `);
       });
 
-      // 4. 今、あなたの手元にあるもの（借りている・保管中）
       const holdingSets = sets.filter(s => s.current_holder_id === currentUser.id);
       const holdingHtml = holdingSets.length ? `
         <div class="bg-white border border-stone-200 rounded-2xl p-3 space-y-2">
@@ -644,7 +675,6 @@
         </div>
       ` : '';
 
-      // 5. オーナー用：他の人へ貸し出し中のもの
       const lentOutSets = currentUser.is_owner ? sets.filter(s => s.current_holder_id && s.current_holder_id !== currentUser.id) : [];
       const lentOutHtml = lentOutSets.length ? `
         <div class="bg-white border border-stone-200 rounded-2xl p-3 space-y-2">
@@ -746,7 +776,6 @@
       }).join('');
     }
 
-    // 保管者 → 持ち主へ返却確認
     async function requestReturnCheck(setId) {
       if (!confirm('持ち主に「しばらく使わないので戻しますか？（それともこのまま保管しておきましょうか？）」と確認を送りますか？')) return;
       const { error } = await db.from('sets').update({
@@ -758,7 +787,6 @@
       alert('持ち主へ返却確認を送りました！アプリ内で返事があると通知されます。');
     }
 
-    // オーナー → 返却確認への回答
     function openReturnReplyModal(setId) {
       rrTargetSetId = setId;
       const s = sets.find(x => x.id === setId);
@@ -807,7 +835,6 @@
       alert('返送先の住所を保管者へ伝えました！');
     }
 
-    // 借りたいサンプル探し・依頼（LINEコピー無し・アプリ内完結）
     function openBorrowModal() {
       if (!currentUser) return;
       const myAddrs = addresses.filter(a => a.member_id === currentUser.id);
@@ -890,7 +917,6 @@
       alert('依頼を登録しました！セットの「今後の移動予定」と相手の通知画面に反映されています。');
     }
 
-    // 自分の設定
     function openMyProfileModal() {
       if (!currentUser) return;
       document.getElementById('mpName').value = currentUser.name || '';
@@ -952,7 +978,6 @@
       renderMyAddresses();
     }
 
-    // 送る / 返す（合言葉なし・指定された送り先だけ表示）
     function selectCarrier(name) {
       selectedCarrier = name;
       document.querySelectorAll('.carrier-btn').forEach(btn => {
@@ -991,7 +1016,6 @@
       document.getElementById('sendModalTitle').textContent = `「${s ? s.name : ''}」を送る / お返しする`;
 
       const dests = [];
-      // 1. 持ち主から返送先が指定されている場合
       if (s && s.status === 'return_instructed' && s.return_to_address) {
         const owner = members.find(m => m.is_owner) || members[0];
         dests.push({
@@ -1004,7 +1028,6 @@
           phone: s.return_to_phone || ''
         });
       }
-      // 2. このセットへの未完了の借用依頼
       borrowRequests.filter(r => r.target_set_id === setId && r.status !== 'done' && r.status !== 'cancelled').forEach(r => {
         const m = members.find(x => x.id === r.requester_id);
         const a = addresses.find(x => x.member_id === r.requester_id && x.label === r.ship_from_label) || addresses.find(x => x.member_id === r.requester_id);
@@ -1086,14 +1109,13 @@
       alert(`${selectedSendDest.label} への送付記録を保存しました！`);
     }
 
-    // 管理・代理登録（オーナー限定）
+    // ★ 管理・代理登録（オーナー限定：シリーズ仕分け・複数選択） ★
     function openAdminModal() {
       if (!currentUser || !currentUser.is_owner) return;
       selectedGroups.ad = getExistingGroups()[0] || '';
       renderGroupChips('ad');
       document.getElementById('adNewGroupWrap').classList.add('hidden');
       document.getElementById('adItemSet').innerHTML = sets.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}${s.owner_group ? `（${escapeHtml(s.owner_group)}）` : ''}</option>`).join('');
-      document.getElementById('adItemProduct').innerHTML = products.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
 
       document.getElementById('adProductCount').textContent = products.length;
       const latestTs = products.reduce((max, p) => {
@@ -1107,15 +1129,90 @@
         document.getElementById('adProductUpdated').textContent = 'リスト更新日: 未記録';
       }
 
-      onAdminProductChange();
+      renderSeriesProductList();
+      renderSelectedItemsConfig();
       document.getElementById('adminModal').classList.remove('hidden');
     }
 
-    function onAdminProductChange() {
-      const pid = document.getElementById('adItemProduct').value;
-      const p = products.find(x => String(x.id) === String(pid));
-      document.getElementById('adItemSize').innerHTML = (p?.sizes || ['フリー']).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-      document.getElementById('adItemColor').innerHTML = (p?.colors || ['ブラック']).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    function renderSeriesProductList() {
+      const grouped = {};
+      products.forEach(p => {
+        const s = getProductSeries(p);
+        if (!grouped[s]) grouped[s] = [];
+        grouped[s].push(p);
+      });
+
+      const listEl = document.getElementById('adSeriesProductList');
+      listEl.innerHTML = Object.keys(grouped).map((seriesName, idx) => {
+        const prods = grouped[seriesName];
+        const checkedCount = prods.filter(p => selectedProductIds.has(String(p.id))).length;
+        return `
+          <details class="bg-white border border-stone-200 rounded-xl overflow-hidden" ${idx === 0 || checkedCount > 0 ? 'open' : ''}>
+            <summary class="px-3 py-2 text-xs font-bold text-stone-800 bg-stone-50 cursor-pointer flex items-center justify-between select-none">
+              <span>${escapeHtml(seriesName)}（${prods.length}）</span>
+              ${checkedCount ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-700 text-white">${checkedCount}選択中</span>` : ''}
+            </summary>
+            <div class="p-2 space-y-1">
+              ${prods.map(p => {
+                const isChecked = selectedProductIds.has(String(p.id));
+                return `
+                  <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs cursor-pointer ${isChecked ? 'bg-amber-50 font-bold text-amber-950' : 'hover:bg-stone-50 text-stone-700'}">
+                    <input type="checkbox" class="accent-amber-700" ${isChecked ? 'checked' : ''} onchange="toggleProductSelection('${escapeHtml(p.id)}')" />
+                    <span>${escapeHtml(p.name)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function toggleProductSelection(pid) {
+      const key = String(pid);
+      if (selectedProductIds.has(key)) selectedProductIds.delete(key);
+      else selectedProductIds.add(key);
+      renderSeriesProductList();
+      renderSelectedItemsConfig();
+    }
+
+    function clearSelectedProducts() {
+      selectedProductIds.clear();
+      renderSeriesProductList();
+      renderSelectedItemsConfig();
+    }
+
+    function renderSelectedItemsConfig() {
+      const wrap = document.getElementById('adSelectedItemsConfig');
+      const rows = document.getElementById('adSelectedItemsRows');
+      const btn = document.getElementById('adBulkAddBtn');
+      const selected = products.filter(p => selectedProductIds.has(String(p.id)));
+
+      btn.textContent = `選んだ商品をセットに追加（${selected.length}点）`;
+      if (!selected.length) {
+        wrap.classList.add('hidden');
+        rows.innerHTML = '';
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      rows.innerHTML = selected.map(p => `
+        <div class="bg-white border border-amber-200 rounded-xl p-2.5 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-stone-900">${escapeHtml(p.name)}</span>
+            <button type="button" onclick="toggleProductSelection('${escapeHtml(p.id)}')" class="text-[10px] text-rose-600 font-bold">外す</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="selSize_${escapeHtml(p.id)}" class="border border-stone-300 rounded-lg px-2 py-1.5 text-xs bg-stone-50">
+              ${(p.sizes || ['フリー']).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}
+            </select>
+            <select id="selColor_${escapeHtml(p.id)}" class="border border-stone-300 rounded-lg px-2 py-1.5 text-xs bg-stone-50">
+              ${(p.colors || ['ブラック']).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </div>
+          <input id="selCode_${escapeHtml(p.id)}" type="text" placeholder="管理番号（例：A-01）※QRなしなら空欄可" class="w-full border border-stone-300 rounded-lg px-2 py-1.5 text-xs bg-stone-50" />
+        </div>
+      `).join('');
     }
 
     async function adminAddSet() {
@@ -1131,22 +1228,33 @@
       document.getElementById('adSetMemo').value = '';
       await loadAllData();
       openAdminModal();
-      alert(`「${name}」を追加しました！`);
+      document.getElementById('adItemSet').value = id;
+      alert(`「${name}」をつくりました！下の枠から中身を追加できます。`);
     }
 
-    async function adminAddItem() {
+    async function adminAddSelectedItems() {
       const set_id = document.getElementById('adItemSet').value;
-      const product_id = document.getElementById('adItemProduct').value;
-      const p = products.find(x => String(x.id) === String(product_id));
-      const size = document.getElementById('adItemSize').value;
-      const color = document.getElementById('adItemColor').value;
-      const code = document.getElementById('adItemCode').value.trim();
-      if (!set_id || !p) return;
-      const { error } = await db.from('items').insert({ set_id, product_id: p.id, product_name: p.name, size, color, code });
+      const selected = products.filter(p => selectedProductIds.has(String(p.id)));
+      if (!set_id) { alert('入れる先のサンプルBAGを選んでください'); return; }
+      if (!selected.length) { alert('追加したい商品にチェックを入れてください'); return; }
+
+      const inserts = selected.map(p => ({
+        set_id,
+        product_id: p.id,
+        product_name: p.name,
+        size: document.getElementById(`selSize_${p.id}`)?.value || (p.sizes?.[0] || 'フリー'),
+        color: document.getElementById(`selColor_${p.id}`)?.value || (p.colors?.[0] || 'ブラック'),
+        code: document.getElementById(`selCode_${p.id}`)?.value.trim() || ''
+      }));
+
+      const { error } = await db.from('items').insert(inserts);
       if (error) { alert('商品追加エラー: ' + error.message); return; }
-      document.getElementById('adItemCode').value = '';
+
+      selectedProductIds.clear();
       await loadAllData();
-      alert(`「${p.name}」を追加しました！`);
+      renderSeriesProductList();
+      renderSelectedItemsConfig();
+      alert(`${inserts.length}点の商品をサンプルBAGに追加しました！`);
     }
 
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
