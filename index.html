@@ -11,6 +11,137 @@
     body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: #f8f6f3; color: #2c2523; margin: 0; padding-bottom: 90px; }
     .chip-active { background: #7c2d12 !important; color: #fff !important; border-color: #7c2d12 !important; }
   </style>
+  <!-- サロン風デザイン：Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- サロン風デザイン：共通スタイル上書き -->
+  <style>
+    :root {
+      --bg-base: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --border-soft: #EAE5DC;
+      --text-main: #3E3A36;
+      --text-sub: #6E6760;
+      --accent-sage: #7A918D;
+      --accent-sage-dark: #637975;
+      --accent-terra: #C29B87;
+      --accent-terra-dark: #AC8470;
+    }
+
+    body {
+      font-family: "Noto Sans JP", sans-serif !important;
+      background-color: var(--bg-base) !important;
+      color: var(--text-main) !important;
+      font-size: 16px !important;
+      line-height: 1.75 !important;
+    }
+
+    /* 見出し・タイトルに明朝体 */
+    h1, h2, h3 {
+      font-family: "Shippori Mincho", serif !important;
+      color: var(--text-main) !important;
+      letter-spacing: 0.03em;
+    }
+
+    /* ヘッダー */
+    header {
+      background-color: rgba(250, 248, 245, 0.96) !important;
+      border-bottom: 1px solid var(--border-soft) !important;
+      backdrop-filter: blur(6px);
+    }
+
+    /* カード：純白＋極薄グレージュ枠線＋柔らかい影 */
+    #authScreen > div,
+    #setsList > div,
+    #myNotificationsArea > div {
+      background-color: var(--bg-card) !important;
+      border: 1px solid var(--border-soft) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 4px 16px rgba(62, 58, 54, 0.04) !important;
+    }
+
+    /* カード間の余白 */
+    #setsList,
+    #myNotificationsArea {
+      display: flex;
+      flex-direction: column;
+      gap: 20px !important;
+    }
+
+    /* ボタンのタップ領域（48px以上）・角丸（12px〜16px） */
+    button {
+      min-height: 44px;
+      border-radius: 12px !important;
+      transition: opacity 0.2s ease, background-color 0.2s ease;
+    }
+    button:active {
+      opacity: 0.85;
+    }
+
+    /* 選択中タブ・チップ（くすみセージグリーン） */
+    .chip-active {
+      background-color: var(--accent-sage) !important;
+      border-color: var(--accent-sage) !important;
+      color: #FFFFFF !important;
+    }
+
+    /* 既存の濃い茶系ボタン → テラコッタベージュ */
+    .bg-amber-700 {
+      background-color: var(--accent-terra) !important;
+      color: #FFFFFF !important;
+    }
+    .bg-amber-700:hover,
+    .active\:bg-amber-800:active {
+      background-color: var(--accent-terra-dark) !important;
+    }
+
+    /* 既存の緑系ボタン → くすみセージグリーン */
+    .bg-emerald-700 {
+      background-color: var(--accent-sage) !important;
+      color: #FFFFFF !important;
+    }
+    .bg-emerald-700:hover,
+    .active\:bg-emerald-800:active {
+      background-color: var(--accent-sage-dark) !important;
+    }
+
+    /* 既存の黒系ボタン（セット登録など） → チャコールブラウン */
+    .bg-stone-800 {
+      background-color: var(--text-main) !important;
+      color: #FFFFFF !important;
+    }
+
+    /* 入力欄も大きめ＆柔らかく */
+    input[type="text"],
+    input[type="tel"],
+    input[type="date"],
+    select {
+      min-height: 48px !important;
+      font-size: 16px !important;
+      border-radius: 12px !important;
+      border-color: var(--border-soft) !important;
+      background-color: #FAF8F5 !important;
+      color: var(--text-main) !important;
+    }
+
+    /* ステータスバッジ・薄い背景色も柔らかく馴染ませる */
+    .bg-amber-50, .bg-amber-100 {
+      background-color: #F6EFEA !important;
+      border-color: #E7D8CE !important;
+    }
+    .bg-emerald-50 {
+      background-color: #EEF3F2 !important;
+      border-color: #D5E0DD !important;
+    }
+    .bg-stone-50 {
+      background-color: #FAF8F5 !important;
+    }
+    .text-amber-900, .text-amber-950, .text-emerald-950 {
+      color: var(--text-main) !important;
+    }
+  </style>
 </head>
 <body>
 
